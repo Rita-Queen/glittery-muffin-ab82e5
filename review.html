@@ -1,0 +1,2813 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>老師審核後台</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/zh-tw.js"></script>
+
+<style>
+:root{
+  --bg-page:#eef5ff;
+  --bg-card:#ffffff;
+  --bg-muted:#f3f6ff;
+  --text-main:#1e293b;;
+  --text-sub:#46536a;
+  --text-light:#64748b;
+
+  --primary:#89CFF0;
+  --primary-2:#3b82f6;
+  --primary-3:#8b5cf6;
+  --primary-soft:rgba(47,60,255,.12);
+
+  --danger:#ef4444;
+  --success:#22c55e;
+  --warning:#f59e0b;
+  --border:rgba(15,23,42,.10);
+
+  --radius-lg:22px;
+  --radius-md:16px;
+  --radius-sm:12px;
+
+  --shadow-card:0 14px 40px rgba(15,23,42,.08);
+  --shadow-float:0 18px 60px rgba(15,23,42,.12);
+
+  --grad-main:linear-gradient(135deg,#2f3cff 0%,#8b5cf6 55%,#22d3ee 100%);
+  --grad-soft:linear-gradient(135deg,rgba(47,60,255,.14) 0%,rgba(139,92,246,.10) 55%,rgba(34,211,238,.10) 100%);
+
+  --accent-cta:#eafa5a;
+}
+
+/* 讓整個頁面高度穩定 */
+html, body {
+  min-height: 100%;
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+
+html,
+body,
+button,
+a,
+input,
+textarea,
+select,
+.menu-item,
+.menu-sub,
+.review-card,
+.toggle-password-btn,
+[onclick],
+* {
+  cursor: url("https://i.ibb.co/B5n9rVqm/12323993-1.png") 0 0, auto !important;
+}
+
+body{
+  margin:0;
+  font-family:"Inter","Noto Sans TC",system-ui,-apple-system,"Segoe UI",Roboto,Arial;
+  background: 
+    radial-gradient(1200px 700px at 20% 10%, rgba(47,60,255,.08), transparent 62%),
+    radial-gradient(1200px 700px at 80% 12%, rgba(34,211,238,.08), transparent 62%),
+    linear-gradient(180deg, #f7f8ff 0%, #eef5ff 100%);
+  background-repeat: no-repeat;
+  color:var(--text-main);
+  line-height:1.6;
+  letter-spacing:0.01em;
+  min-height: 100vh;
+
+  display: flex;
+  flex-direction: column;
+}
+
+.container{
+  width:100%;
+  max-width:none;
+  margin:0;
+  padding:16px;
+  flex: 1;
+}
+@media(min-width:768px){
+  .container{padding:18px 22px;}
+}
+@media(min-width:1200px){
+  .container{padding:20px 26px;}
+}
+
+.card{
+  background:var(--bg-card);
+  border-radius:var(--radius-lg);
+  padding:20px;
+  margin-bottom:18px;
+  box-shadow:var(--shadow-card);
+  border:1px solid var(--border);
+}
+
+h2{
+  font-size:20px;
+  font-weight:900;
+  margin:0 0 14px;
+  letter-spacing:.01em;
+}
+h3{
+  font-size:16px;
+  font-weight:800;
+  margin:0 0 12px;
+  color:#0f172a;
+}
+
+input, textarea, select{
+  width:100%;
+  padding:12px 14px;
+  margin-bottom:12px;
+  border-radius:var(--radius-sm);
+  border:1px solid var(--border);
+  font-size:15px;
+  background:#fff;
+  outline:none;
+}
+
+.password-wrap{
+  position:relative;
+  width:100%;
+  margin-bottom:12px;
+}
+
+.password-wrap input{
+  margin-bottom:0;
+  padding-right:52px;
+}
+
+.toggle-password-btn{
+  position:absolute;
+  top:50%;
+  right:10px;
+  transform:translateY(-50%);
+  width:36px;
+  height:36px;
+  padding:0;
+  border:none;
+  background:transparent;
+  box-shadow:none;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+}
+
+.toggle-password-btn:hover{
+  transform:translateY(-50%) scale(1.06);
+  box-shadow:none;
+  filter:none;
+  background:transparent;
+}
+
+.toggle-password-btn:active{
+  transform:translateY(-50%) scale(.96);
+  box-shadow:none;
+}
+
+.toggle-password-btn img{
+  width:22px;
+  height:22px;
+  object-fit:contain;
+  display:block;
+}
+
+input:focus, textarea:focus, select:focus{
+  border-color:rgba(59,130,246,.35);
+  box-shadow:0 0 0 4px rgba(59,130,246,.08);
+}
+textarea{resize:none}
+
+button{
+  width:100%;
+  padding:12px;
+  border:none;
+  border-radius:var(--radius-md);
+  background:var(--primary);
+  color:#fff;
+  font-size:15px;
+  font-weight:600;
+  letter-spacing:.02em;
+  cursor:pointer;
+  transition:transform .16s ease, box-shadow .16s ease, filter .16s ease, background .16s ease;
+  will-change:transform;
+}
+button:hover{
+  transform:translateY(-2px) scale(1.01);
+  box-shadow:0 14px 26px rgba(0,0,0,.16);
+  filter:brightness(1.03);
+}
+button:active{
+  transform:translateY(0) scale(.99);
+  box-shadow:none;
+}
+button.secondary{
+  background:#B1D4FB;
+  color:#355c94;
+  border:1px solid #64A9F7;
+}
+button.secondary:hover{
+  background:#EBF4FE;
+  border:1px solid #c5dffc;
+  color:#193a61;
+}
+button.cta{
+  background:#f3f4f6;
+  color:#797d85;
+  border:1px solid var(--border);
+  box-shadow:none;
+}
+button.cta:hover{
+  background:var(--accent-cta);
+  border:1px solid #66700b;
+  color:#2d300c;
+}
+button.danger{
+  background:#b91c1c;
+  color:#fff;
+}
+button.small{
+  width:auto;
+  padding:8px 12px;
+  font-size:14px;
+}
+button:disabled{opacity:.7;cursor:not-allowed;}
+
+.outline-btn{
+  background:#fff;
+  border:2px solid var(--primary);
+  color:#426a7d;
+  padding:6px 10px;
+  border-radius:var(--radius-md);
+  font-size:13px;
+  font-weight:600;
+  text-decoration:none;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  transition:transform .16s ease, box-shadow .16s ease, background .16s ease, color .16s ease, border-color .16s ease;
+}
+.outline-btn:hover{
+  background:var(--primary);
+  color:#092b3b;
+  box-shadow:0 14px 26px rgba(79,70,229,.22);
+  transform:translateY(-2px) scale(1.02);
+}
+.outline-btn.small{
+  padding:6px 10px;
+  font-size:13px;
+}
+
+.logout-btn{
+  background:#def3fc;
+  border:1px solid #89CFF0;
+  color:#80828c;
+  padding:10px 16px;
+  border-radius:var(--radius-md);
+  font-size:15px;
+  font-weight:600;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:8px;
+  box-shadow:none;
+}
+.logout-btn:hover{
+  background:#fa0730;
+  border:2px solid #b31800;
+  color:#ffffff;
+  box-shadow:5px 10px 30px rgba(204,47,63,.22);
+  transform:translateY(-2px) scale(1.02);
+}
+
+.top-bar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+}
+
+.badge{
+  padding:4px 10px;
+  border-radius:999px;
+  font-size:12px;
+  font-weight:600;
+}
+.badge.wait{ background:#fef3c7; color:#92400e; }
+.badge.new{ background:var(--danger); color:#fff; }
+
+.list{
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+}
+
+.item{
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+  background:var(--bg-muted);
+  border-radius:var(--radius-md);
+  padding:16px;
+  border-left:4px solid var(--border);
+  transition:transform .18s ease, box-shadow .18s ease, background .18s ease, border-left-color .18s ease;
+  will-change:transform;
+}
+.item:hover{
+  background:#fff;
+  border-left-color:var(--primary);
+  transform:translateY(-2px);
+  box-shadow:0 14px 26px rgba(0,0,0,.12);
+}
+
+.filebox{
+  font-size:12px;
+  color:var(--text-light);
+  display:flex;
+  align-items:center;
+  gap:12px;
+  justify-content:space-between;
+  flex-wrap:wrap;
+}
+.filebox-left{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap;
+}
+.filebox-right{
+  font-size:12px;
+  color:var(--text-light);
+  white-space:nowrap;
+}
+
+.item-title{
+  font-size:16px;
+  font-weight:700;
+  color:#1f2937;
+  line-height:1.4;
+}
+
+.item-title-wrap{
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  min-width:0;
+}
+
+.item-title-main{
+  font-size:18px;
+  font-weight:1000;
+  color:#162033;
+  line-height:1.45;
+  word-break:break-word;
+}
+
+.item-title-sub{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  font-size:13px;
+  font-weight:900;
+  color:#334155;
+  line-height:1.6;
+}
+
+.item-title-chip{
+  display:inline-flex;
+  align-items:center;
+  padding:9px 14px;
+  border-radius:999px;
+  background:linear-gradient(180deg, #ffffff 0%, #e9eef6 100%);
+  border:2px solid #b7c4d8;
+  box-shadow: 
+    0 8px 18px rgba(15,23,42,.12),
+    inset 0 1px 0 rgba(255,255,255,.98);
+  white-space:normal;
+  color:#3b4758;
+}
+
+.item-title-chip:hover{
+  background:linear-gradient(180deg, #ffffff 0%, #dde9ff 100%);
+  border-color:#7aa7ff;
+}
+
+.item-title-chip:hover{
+  background:linear-gradient(180deg, #fff 0%, #eaf4ff 100%);
+  border-color:#93c5fd;
+}
+
+.item-meta{
+  display:grid;
+  grid-template-columns:repeat(2, minmax(0,1fr));
+  gap:6px 12px;
+  font-size:13px;
+  color:var(--text-sub);
+}
+@media(max-width:480px){
+  .item-meta{grid-template-columns:1fr;}
+}
+
+.item-actions{
+  display:flex;
+  gap:10px;
+  justify-content:flex-end;
+  flex-wrap:wrap;
+}
+.item-actions button.small:not(.danger){
+  color:#fff;
+  background:#127db0;
+  border:1px solid rgba(15,23,42,.12);
+}
+.item-actions button.small:not(.danger):hover{
+  background:#89CFF0;
+  color:#0b1220;
+  border-color:rgba(0,0,0,.15);
+}
+.item-actions button.small.danger:hover{
+  background:var(--danger);
+  color:#240707;
+  border-color:rgba(0,0,0,.15);
+}
+
+.review-card{
+  position:relative;
+  background:#fff;
+  border:1px solid var(--border);
+  border-radius:var(--radius-sm);
+  padding:18px 20px;
+  cursor:pointer;
+  transition:transform .18s ease, box-shadow .18s ease, background .18s ease, border-color .18s ease;
+  will-change:transform;
+}
+.review-card:not(.expanded):hover{
+  background:#f9fafb;
+  transform:translateY(-2px);
+  box-shadow:0 14px 26px rgba(0,0,0,.12);
+  border-color:rgba(79,70,229,.35);
+}
+.review-card.expanded{border-color:#c7d2fe;}
+
+.review-toggle{
+  position:absolute;
+  top:14px;
+  right:16px;
+  color:var(--text-light);
+  transition:.2s;
+}
+.review-card.expanded .review-toggle{transform:rotate(180deg);}
+.review-title{
+  text-align:center;
+  font-weight:600;
+  font-size:15px;
+  margin-bottom:6px;
+}
+.review-detail{display:none;}
+.review-card.expanded .review-detail{display:block;}
+
+.review-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:14px 24px;
+  margin-top:12px;
+}
+@media (max-width: 520px){
+  .review-grid{grid-template-columns:1fr;}
+}
+.review-col{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+.review-row{
+  display:flex;
+  gap:6px;
+  font-size:13px;
+  line-height:1.5;
+}
+.review-label{
+  min-width:72px;
+  text-align:right;
+  color:var(--text-sub);
+}
+.review-value{
+  color:var(--text-main);
+  word-break:break-word;
+}
+
+.status{
+  display:inline-block;
+  padding:2px 8px;
+  border-radius:6px;
+  font-size:13px;
+  font-weight:600;
+}
+.status.approved{
+  color:#065f46; background:#ecfdf5; border:1px solid #a7f3d0;
+}
+.status.rejected{
+  color:#7f1d1d; background:#fef2f2; border:1px solid #fecaca;
+}
+
+#toast{
+  position:fixed;
+  bottom:24px;
+  left:50%;
+  transform:translateX(-50%) translateY(20px);
+  background:#111827;
+  color:#fff;
+  padding:14px 20px;
+  border-radius:14px;
+  font-size:14px;
+  box-shadow:0 10px 30px rgba(0,0,0,.25);
+  opacity:0;
+  transition:.25s;
+  z-index:9999;
+}
+
+.modal-mask{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.45);
+  align-items:center;
+  justify-content:center;
+  padding:18px;
+  z-index:9998;
+}
+.modal{
+  width:100%;
+  max-width:520px;
+  background:#fff;
+  border-radius:var(--radius-lg);
+  padding:18px 18px 16px;
+  box-shadow:0 18px 40px rgba(0,0,0,.22);
+}
+.hint{
+  font-size:13px;
+  color:var(--text-sub);
+  margin:6px 0 12px;
+  line-height:1.5;
+}
+.row2{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  margin-top:8px;
+}
+
+/* Sidebar Layout */
+.layout{
+  display:grid;
+  grid-template-columns:240px minmax(0, 1fr);
+  gap:16px;
+  align-items:start;
+}
+
+.sidebar{
+  width:240px;
+  min-width:240px;
+  position:sticky;
+  top:18px;
+  align-self:start;
+  background:#fff;
+  border:1px solid var(--border);
+  border-radius:var(--radius-lg);
+  box-shadow:0 12px 28px rgba(0,0,0,.06);
+  padding:14px;
+  height:fit-content;
+}
+
+.content{
+  min-width:0;
+  width:100%;
+}
+
+
+.brand{
+  font-weight:900;
+  font-size:16px;
+  margin-bottom:4px;
+}
+.brand-sub{
+  font-size:12px;
+  color:var(--text-sub);
+  margin-bottom:12px;
+}
+.menu{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+.menu-item{
+  width:100%;
+  text-align:left;
+  background:#f9fafb;
+  color:#111827;
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:10px 12px;
+  font-weight:800;
+  cursor:pointer;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  transition:transform .18s ease, box-shadow .18s ease, background .18s ease, border-color .18s ease;
+  will-change:transform;
+}
+.menu-item:hover{
+  transform:translateY(-2px) scale(1.02);
+  box-shadow:0 14px 26px rgba(0,0,0,.14);
+  border-color:rgba(79,70,229,.45);
+}
+.menu-item.active{
+  background:var(--primary-soft);
+  border-color:#c7d2fe;
+}
+
+.pill{
+  min-width:34px;
+  height:22px;
+  padding:0 8px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  border-radius:999px;
+  font-size:12px;
+  font-weight:900;
+  background:#dc2626;
+  color:#fff;
+  line-height:1;
+  box-shadow:5px 10px 30px rgba(220,38,38,.25);
+}
+.pill.is-zero{
+  background:#e5e7eb;
+  color:#374151;
+  box-shadow:none;
+}
+.pill.attention{
+  animation:pillPulse 1.2s ease-in-out infinite;
+}
+@keyframes pillPulse{
+  0%,100%{transform:scale(1);}
+  50%{transform:scale(1.08);}
+}
+
+.menu-group{
+  display:none;
+  border-top:1px dashed var(--border);
+  padding-top:10px;
+  margin-top:4px;
+}
+.menu-group.open{display:block;}
+
+.menu-sub{
+  width:100%;
+  text-align:left;
+  background:#fff;
+  color:#374151;
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:9px 10px;
+  font-weight:700;
+  cursor:pointer;
+  margin-bottom:8px;
+  transition:transform .16s ease, box-shadow .16s ease, border-color .16s ease, background .16s ease;
+  will-change:transform;
+}
+.menu-sub:hover{
+  transform:translateY(-1px) scale(1.02);
+  box-shadow:0 10px 20px rgba(0,0,0,.12);
+  border-color:rgba(79,70,229,.45);
+  background:#f5f7ff;
+}
+.menu-sub.active{
+  border-color:#c7d2fe;
+  background:#f5f7ff;
+}
+
+.sidebar-footer{
+  margin-top:12px;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+
+.teacher-bar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+}
+.teacher-title{
+  font-size:16px;
+  font-weight:900;
+}
+.teacher-sub{
+  font-size:13px;
+  color:var(--text-sub);
+  margin-top:4px;
+}
+.teacher-metrics{display:flex;gap:10px;}
+.metric{
+  background:#f9fafb;
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:10px 12px;
+  min-width:120px;
+  text-align:center;
+}
+.metric-label{
+  font-size:12px;
+  color:var(--text-sub);
+  font-weight:800;
+}
+.metric-value{
+  font-size:22px;
+  font-weight:900;
+  margin-top:2px;
+}
+
+#bottomConfirm{
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%) translateY(20px);
+  width: min(560px, calc(100% - 28px));
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: 0 18px 40px rgba(0,0,0,.20);
+  padding: 14px 14px 12px;
+  z-index: 10050;
+  opacity: 0;
+  pointer-events: none;
+  transition: .18s ease;
+}
+#bottomConfirm.show{
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+  pointer-events: auto;
+}
+#bottomConfirm .title{
+  font-weight: 900;
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+#bottomConfirm .msg{
+  font-size: 13px;
+  color: var(--text-sub);
+  white-space: pre-wrap;
+  line-height: 1.5;
+}
+#bottomConfirm .actions{
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 10px;
+}
+#bottomConfirm .actions button{
+  width: auto;
+  padding: 10px 14px;
+  border-radius: 14px;
+}
+
+.pending-summary{
+  display:grid;
+  grid-template-columns:repeat(2, minmax(0,1fr));
+  gap:10px;
+}
+.ps-item{
+  background: var(--grad-soft);
+  border: 1px solid rgba(47,60,255,.14);
+  border-radius: 18px;
+  padding: 12px 14px;
+  box-shadow: 0 12px 26px rgba(15,23,42,.06);
+}
+.ps-k{
+  font-size:12px;
+  font-weight:900;
+  color:rgba(15,23,42,.72);
+}
+.ps-v{
+  font-size:22px;
+  font-weight:900;
+  margin-top:3px;
+  letter-spacing:.01em;
+}
+@media(max-width:520px){
+  .pending-summary{grid-template-columns:1fr;}
+}
+.pending-summary.has-pending .ps-item:first-child{
+  animation:pendingGlow 1.4s ease-in-out infinite;
+  background: linear-gradient(135deg, #ff2d55 0%, #ff3b30 55%, #ff6b6b 100%);
+  border-color: rgba(255, 59, 48, .35);
+  box-shadow: 0 18px 44px rgba(255, 59, 48, .22);
+}
+@keyframes pendingGlow{
+  0%,100%{ transform: translateY(0); filter: brightness(1); }
+  50%{ transform: translateY(-1px); filter: brightness(1.05); }
+}
+.pending-summary:not(.has-pending) .ps-item:first-child{
+  background: #f3f4f6;
+  border-color: rgba(15,23,42,.10);
+}
+.pending-summary:not(.has-pending) .ps-item:first-child .ps-v{
+  color:#111827;
+}
+.pending-summary.has-pending .ps-item:first-child .ps-k{
+  color: rgba(255,255,255,.92);
+}
+.pending-summary.has-pending .ps-item:first-child .ps-v{
+  color:#fff;
+  text-shadow: 0 2px 10px rgba(0,0,0,.18);
+}
+
+/* 登入區尺寸調整 */
+#loginCard{
+  width:100%;
+  max-width:520px;
+  margin:60px auto 0;
+  padding:28px 24px;
+  border-radius:24px;
+  background:rgba(255,255,255,.92);
+  backdrop-filter:blur(8px);
+}
+@media (max-width: 640px){
+  #loginCard{
+    max-width:92%;
+    margin:36px auto 0;
+    padding:22px 18px;
+  }
+}
+
+.login-hero{
+  border-radius:18px;
+  overflow:hidden;
+  margin-bottom:14px;
+  box-shadow: var(--shadow-float);
+}
+.login-hero img{
+  width:100%;
+  height:auto;
+  display:block;
+  animation: heroSlideDown .9s cubic-bezier(.22, 1, .36, 1) both;
+  will-change: transform, opacity;
+}
+@keyframes heroSlideDown{
+  0%{ transform: translateY(-22px); opacity: 0; }
+  70%{ transform: translateY(2px); opacity: 1; }
+  100%{ transform: translateY(0); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce){
+  .login-hero img{ animation:none; }
+}
+
+/* Icon buttons */
+.login-btn,
+.refresh-btn,
+.search-btn,
+.logout-btn{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+
+.login-default,
+.login-hover,
+.login-loading,
+.refresh-default,
+.refresh-hover,
+.refresh-loading,
+.search-default,
+.search-hover,
+.logout-default,
+.logout-hover{
+  align-items:center;
+  gap:8px;
+}
+
+.login-default,
+.refresh-default,
+.search-default,
+.logout-default{
+  display:inline-flex;
+}
+
+.login-hover,
+.refresh-hover,
+.search-hover,
+.logout-hover,
+.login-loading,
+.refresh-loading{
+  display:none;
+}
+
+.login-btn:hover .login-default{display:none;}
+.login-btn:hover .login-hover{display:inline-flex;}
+.login-btn.is-loading .login-loading{display:inline-flex;}
+.login-btn.is-loading .login-default,
+.login-btn.is-loading .login-hover{display:none !important;}
+
+.refresh-btn:hover .refresh-default{display:none;}
+.refresh-btn:hover .refresh-hover{display:inline-flex;}
+.refresh-btn.is-loading .refresh-loading{display:inline-flex;}
+.refresh-btn.is-loading .refresh-default,
+.refresh-btn.is-loading .refresh-hover{display:none !important;}
+
+.search-btn:hover .search-default{display:none;}
+.search-btn:hover .search-hover{display:inline-flex;}
+
+.logout-btn:hover .logout-default{display:none;}
+.logout-btn:hover .logout-hover{display:inline-flex;}
+
+.login-img,
+.refresh-img,
+.search-img,
+.logout-img{
+  width:22px;
+  height:22px;
+  object-fit:contain;
+}
+.logout-img{
+  width:20px;
+  height:20px;
+}
+
+.flatpickr-calendar{
+  border-radius:16px;
+  box-shadow:0 18px 40px rgba(0,0,0,.18);
+  border:1px solid rgba(15,23,42,.12);
+}
+.flatpickr-day.selected,
+.flatpickr-day.startRange,
+.flatpickr-day.endRange{
+  background:var(--primary-2);
+  border-color:var(--primary-2);
+}
+.flatpickr-day:hover{
+  border-color: rgba(59,130,246,.35);
+}
+
+.notify-row{
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  gap:8px;
+  font-size:13px;
+  color:#374151;
+  margin:8px 0 14px;
+  width:100%;
+}
+.notify-row input[type="checkbox"]{
+  width:16px;
+  height:16px;
+  cursor:pointer;
+}
+
+.sidebar-action-row{
+  display:flex;
+  gap:10px;
+}
+
+.sidebar-btn{
+  width:100%;
+  min-height:44px;
+  padding:10px 12px;
+  font-size:14px;
+}
+
+.sidebar-btn .refresh-default,
+.sidebar-btn .refresh-hover,
+.sidebar-btn .refresh-loading,
+.sidebar-btn .logout-default,
+.sidebar-btn .logout-hover{
+  justify-content:center;
+}
+
+@media(max-width:900px){
+  .layout{
+    grid-template-columns:1fr;
+  }
+
+  .sidebar{
+    width:100%;
+    min-width:0;
+    position:relative;
+    top:auto;
+  }
+}
+
+.site-footer {
+  position: relative;
+  text-align: center;
+  padding: 18px 12px;
+  margin-top: auto;
+  width: 100%;
+
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+
+  border-top: 1px solid rgba(15, 23, 42, 0.08);
+
+  box-shadow: 
+    0 -6px 20px rgba(15, 23, 42, 0.05),
+    inset 0 1px 0 rgba(255,255,255,0.6);
+}
+
+.site-footer::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+
+  background: linear-gradient(
+    90deg,
+    rgba(99, 102, 241, 0.05) 0%,
+    rgba(255, 255, 255, 0) 40%,
+    rgba(34, 211, 238, 0.06) 100%
+  );
+
+  pointer-events: none;
+}
+
+.footer-copyright {
+  position: relative;
+  font-size: 12.5px;
+  color: #475569; /* 比灰色更高級 */
+  letter-spacing: 0.6px;
+  line-height: 1.8;
+  font-weight: 500;
+}
+
+/* ===== 防複製 / 防反白 ===== */
+html, body, * {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+img {
+  -webkit-user-drag: none;
+  user-drag: none;
+  user-select: none;
+}
+
+/* ===== 閒置提醒視窗 ===== */
+.idle-modal-mask{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.5);
+  align-items:center;
+  justify-content:center;
+  padding:18px;
+  z-index:10080;
+}
+
+.idle-modal{
+  width:100%;
+  max-width:420px;
+  background:#fff;
+  border-radius:22px;
+  padding:22px 20px 18px;
+  box-shadow:0 24px 60px rgba(0,0,0,.22);
+  border:1px solid rgba(15,23,42,.12);
+  text-align:center;
+}
+
+.idle-modal h3{
+  margin:0 0 10px;
+  font-size:20px;
+  font-weight:900;
+}
+
+.idle-modal p{
+  margin:0;
+  color:var(--text-sub);
+  line-height:1.7;
+}
+
+.idle-countdown{
+  margin:14px 0 18px;
+  font-size:34px;
+  font-weight:900;
+  color:#dc2626;
+  line-height:1;
+}
+
+.idle-actions{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+
+.idle-actions button{
+  width:100%;
+}
+
+</style>
+</head>
+
+<body>
+<div class="container">
+
+  <!-- 登入畫面 -->
+  <div class="card" id="loginCard">
+    <div class="login-hero">
+      <img src="https://i.meee.com.tw/UlFRzqo.png" alt="">
+    </div>
+
+    <h2>老師登入</h2>
+    <input id="u" placeholder="帳號">
+    <div class="password-wrap">
+  <input id="p" type="password" placeholder="密碼">
+  <button type="button" id="togglePasswordBtn" class="toggle-password-btn" aria-label="顯示密碼" onclick="togglePasswordVisibility()">
+    <img id="togglePasswordIcon" src="https://i.ibb.co/9mqX5V6L/10968475.png" alt="隱藏密碼">
+  </button>
+</div>
+    <button id="loginBtn" class="login-btn" onclick="loginReviewer()">
+      <span class="login-loading">登入中…</span>
+
+      <span class="login-default">
+        <img src="https://cdn-icons-png.freepik.com/128/4878/4878532.png?uid=R13549464&ga=GA1.1.1371500783.1770880421" class="login-img" alt="">
+        登入
+      </span>
+
+      <span class="login-hover">
+        <img src="https://cdn-icons-png.freepik.com/128/14860/14860867.png?uid=R13549464&ga=GA1.1.1371500783.1770880421" class="login-img" alt="">
+        登入
+      </span>
+    </button>
+  </div>
+
+  <!-- 主畫面 -->
+  <div id="main" style="display:none">
+    <div class="layout">
+
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <div class="brand">老師審核後台</div>
+        <div class="brand-sub">審核與查詢管理</div>
+
+        <nav class="menu">
+          <button id="menuPendingBtn" class="menu-item active" onclick="openPending()">
+            待審核資料
+            <span id="menuPendingCount" class="pill">0</span>
+          </button>
+
+          <button id="menuReviewBtn" class="menu-item" onclick="toggleReviewMenu()">
+            📚 審核紀錄查詢
+            <span class="pill" style="background:#4f46e5">查詢</span>
+          </button>
+
+          <div id="reviewMenuGroup" class="menu-group">
+            <button class="menu-sub active" data-mode="all" onclick="setSearchMode('all', this)">➛ 綜合查詢</button>
+            <button class="menu-sub" data-mode="time" onclick="setSearchMode('time', this)">➛ 依時間做查詢</button>
+            <button class="menu-sub" data-mode="student" onclick="setSearchMode('student', this)">➛ 依學生資訊查詢</button>
+            <button class="menu-sub" data-mode="status" onclick="setSearchMode('status', this)">➛ 依申請狀態查詢</button>
+            <button class="menu-sub" data-mode="activity" onclick="setSearchMode('activity', this)">➛ 依申請項目查詢</button>
+          </div>
+        </nav>
+
+        <div class="sidebar-footer">
+  <button id="sidebarRefreshBtn" class="cta refresh-btn sidebar-btn" onclick="refreshPending()">
+    <span class="refresh-loading">更新中…</span>
+
+    <span class="refresh-default">
+      <img src="https://cdn-icons-png.freepik.com/512/17840/17840015.png?uid=R13549464&amp;ga" class="refresh-img" alt="">
+      重新整理
+    </span>
+
+    <span class="refresh-hover">
+      <img src="https://cdn-icons-png.freepik.com/512/12984/12984525.png?uid=R13549464&amp;ga" class="refresh-img" alt="">
+      重新整理
+    </span>
+  </button>
+
+  <button class="logout-btn sidebar-btn" onclick="logout()">
+    <span class="logout-default">🚪 登出</span>
+    <span class="logout-hover">
+      <img src="https://cdn-icons-png.freepik.com/256/213/213740.png?uid=R13549464&amp;ga" class="logout-img" alt="">
+      登出
+    </span>
+  </button>
+</div>
+      </aside>
+
+      <!-- Content -->
+      <section class="content">
+
+        <!-- 老師資訊 -->
+        <div class="card">
+          <div class="teacher-bar">
+            <div class="teacher-main">
+              <div class="teacher-title" id="teacherDisplayTitle">👩‍🏫</div>
+              <div class="teacher-sub" id="teacherDisplaySub">審核學院：—</div>
+            </div>
+
+            <div class="teacher-metrics">
+              <div class="metric">
+                <div class="metric-label">待審核件數</div>
+                <div class="metric-value" id="pendingCountBig">0</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel: 待審核 -->
+        <div id="panelPending" class="panel">
+          <div class="card">
+            <div class="top-bar">
+              <strong id="pendingCount">待審：0 筆</strong>
+              <span id="newBadge" class="badge new" style="display:none">新申請</span>
+            </div>
+
+            <div id="pendingSummary" class="pending-summary" style="margin-top:12px">
+              <div class="ps-item">
+                <div class="ps-k">待審核件數</div>
+                <div class="ps-v" id="sumPending">0</div>
+              </div>
+              <div class="ps-item">
+                <div class="ps-k">今日新增件數</div>
+                <div class="ps-v" id="sumTodayNew">0</div>
+              </div>
+            </div>
+
+            <div class="footer" id="refreshInfo"></div>
+          </div>
+
+          <div class="card">
+            <div id="list" class="list"></div>
+          </div>
+        </div>
+
+        <!-- Panel: 審核紀錄查詢 -->
+        <div id="panelReviewSearch" class="panel" style="display:none">
+          <div class="card">
+            <h3>📚 審核紀錄查詢</h3>
+            <div class="hint" id="searchModeHint">目前模式：綜合查詢</div>
+
+            <div class="row2" id="rowDate">
+              <div>
+                <label style="font-size:13px;color:#555">開始</label>
+                <input type="text" id="qStartDate" placeholder="YYYY-MM-DD" readonly>
+              </div>
+              <div>
+                <label style="font-size:13px;color:#555">結束</label>
+                <input type="text" id="qEndDate" placeholder="YYYY-MM-DD" readonly>
+              </div>
+            </div>
+
+            <div id="rowStudent">
+              <input id="qStudentEmail" placeholder="學生 Email（選填）">
+              <input id="qStudentNo" placeholder="學生學號（選填）">
+            </div>
+
+            <div id="rowStatus">
+              <select id="qStatus">
+                <option value="">申請狀態（全部）</option>
+                <option value="通過">通過</option>
+                <option value="不通過">不通過</option>
+              </select>
+            </div>
+
+            <div id="rowActivity">
+              <select id="qActivityGroup">
+                <option value="">申請項目（全部）</option>
+                <option value="校內自主學習(TEEMI、EASY TEST、圖書館活動)">校內自主學習(TEEMI、EASY TEST、圖書館活動)</option>
+                <option value="校內(各院/系/中心)雙語競賽或活動">校內(各院/系/中心)雙語競賽或活動</option>
+                <option value="校外雙語競賽">校外雙語競賽</option>
+                <option value="校內英語角落輔導">校內英語角落輔導</option>
+                <option value="校內「雙語教育中心」舉辦之雙語競賽">校內「雙語教育中心」舉辦之雙語競賽</option>
+                <option value="校內或校外英語講座">校內或校外英語講座</option>
+                <option value="英檢考試">英檢考試</option>
+                <option value="校內擔任EMI課程TA">校內擔任EMI課程TA</option>
+              </select>
+            </div>
+
+            <button class="secondary search-btn" id="searchReviewBtn" onclick="searchReviewRecords()">
+              <span class="search-default">
+                <img src="https://cdn-icons-png.freepik.com/512/18627/18627888.png?uid=R13549464&ga=GA1.1.1371500783.1770880421" class="search-img" alt="">
+                查詢審核紀錄
+              </span>
+
+              <span class="search-hover">
+                <img src="https://cdn-icons-png.freepik.com/512/1458/1458268.png?uid=R13549464&ga=GA1.1.1371500783.1770880421" class="search-img" alt="">
+                查詢審核紀錄
+              </span>
+            </button>
+
+            <div id="reviewSearchInfo" class="footer"></div>
+            <div id="reviewedList" class="list" style="margin-top:12px"></div>
+          </div>
+        </div>
+
+      </section>
+    </div>
+  </div>
+
+</div>
+
+<div id="toast"></div>
+
+<div id="bottomConfirm" aria-live="polite">
+  <div class="title" id="bcTitle">⚠️ 活動次數警告</div>
+  <div class="msg" id="bcMsg"></div>
+  <div class="actions">
+    <button class="secondary" id="bcCancel">取消</button>
+    <button id="bcOk">確定</button>
+  </div>
+</div>
+
+<!-- 閒置提醒視窗 -->
+<div id="idleModalMask" class="idle-modal-mask">
+  <div class="idle-modal" role="dialog" aria-modal="true" aria-labelledby="idleModalTitle">
+    <h3 id="idleModalTitle">請問您還要繼續使用嗎？</h3>
+    <p>您已經 15 分鐘未操作頁面，系統將在以下倒數結束後自動登出。</p>
+    <div class="idle-countdown" id="idleCountdown">30</div>
+    <div class="idle-actions">
+      <button type="button" class="secondary" onclick="continueSession()">繼續使用</button>
+      <button type="button" class="danger" onclick="forceLogoutNow()">確定登出</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div id="actionModalMask" class="modal-mask" onclick="closeModalByMask(event)">
+  <div class="modal" role="dialog" aria-modal="true">
+    <h3 id="modalTitle">審核</h3>
+    <div class="hint" id="modalSub"></div>
+    <div class="hint" id="autoPointHint" style="display:none"></div>
+
+    <label style="font-size:14px;color:#555" id="noteLabel">審核意見</label>
+
+    <div id="rejectReasonBlock" style="display:none">
+      <select id="modalRejectReason">
+        <option value="">請選擇退回原因</option>
+        <option value="附件不清楚或無法辨識">附件不清楚或無法辨識</option>
+        <option value="申請項目不符合規範">申請項目不符合規範</option>
+        <option value="資料填寫不完整或有誤">資料填寫不完整或有誤</option>
+        <option value="活動內容與申請項目不符">活動內容與申請項目不符</option>
+        <option value="重複申請">重複申請</option>
+        <option value="其他">其他</option>
+      </select>
+
+      <textarea id="modalRejectExtra" rows="2" placeholder="若選其他，請補充說明" style="display:none"></textarea>
+
+      <label class="notify-row">
+        <input type="checkbox" id="modalNotifyStudent" checked>
+        <span>通知學生（預設勾選）</span>
+      </label>
+    </div>
+
+    <textarea id="modalNote" rows="3" placeholder="可填寫補充說明（通過時可不填）"></textarea>
+
+    <div id="approveNotifyBlock" style="display:none">
+      <label class="notify-row">
+        <input type="checkbox" id="modalNotifyStudentApprove" checked>
+        <span>通知學生（預設勾選）</span>
+      </label>
+    </div>
+
+    <div class="row2">
+      <button class="secondary" onclick="closeModal()">取消</button>
+      <button id="modalConfirmBtn" onclick="confirmAction()">確認</button>
+    </div>
+  </div>
+</div>
+
+<footer class="site-footer">
+  <div class="footer-copyright">
+    © RITA All Rights Reserved. 僅供明新科大雙語中心使用，未經授權不得轉載
+  </div>
+</footer>
+
+<script>
+let role = "";
+let email = "";
+let loginLock = false;
+let lastPendingCount = 0;
+
+let currentAction = "";
+let currentRow = null;
+
+let searchMode = "all";
+
+const AUTO_LOGOUT_MINUTES = 15;
+const WARNING_COUNTDOWN_SECONDS = 30;
+
+let lastActiveTime = Date.now();
+let autoLogoutTimer = null;
+let warningCountdownTimer = null;
+let warningRemainSeconds = WARNING_COUNTDOWN_SECONDS;
+let idleWarningOpen = false;
+let activityEventsBound = false;
+
+function markUserActive(){
+  if (idleWarningOpen) return;
+  lastActiveTime = Date.now();
+}
+
+function startAutoLogoutWatcher(){
+  lastActiveTime = Date.now();
+
+  if (!activityEventsBound) {
+    ["click","mousemove","keydown","touchstart","scroll"].forEach(evt=>{
+      document.addEventListener(evt, markUserActive, true);
+    });
+    activityEventsBound = true;
+  }
+
+  if (autoLogoutTimer) {
+    clearInterval(autoLogoutTimer);
+    autoLogoutTimer = null;
+  }
+
+  autoLogoutTimer = setInterval(()=>{
+    const idleMs = Date.now() - lastActiveTime;
+    if (!idleWarningOpen && idleMs >= AUTO_LOGOUT_MINUTES * 60 * 1000) {
+      openIdleWarning();
+    }
+  }, 1000);
+}
+
+function openIdleWarning(){
+  idleWarningOpen = true;
+  warningRemainSeconds = WARNING_COUNTDOWN_SECONDS;
+
+  const mask = document.getElementById("idleModalMask");
+  const countdown = document.getElementById("idleCountdown");
+
+  if (countdown) countdown.innerText = String(warningRemainSeconds);
+  if (mask) mask.style.display = "flex";
+
+  if (warningCountdownTimer) {
+    clearInterval(warningCountdownTimer);
+    warningCountdownTimer = null;
+  }
+
+  warningCountdownTimer = setInterval(()=>{
+    warningRemainSeconds -= 1;
+
+    if (countdown) countdown.innerText = String(Math.max(warningRemainSeconds, 0));
+
+    if (warningRemainSeconds <= 0) {
+      closeIdleWarning();
+      logout(true);
+    }
+  }, 1000);
+}
+
+function closeIdleWarning(){
+  const mask = document.getElementById("idleModalMask");
+  if (mask) mask.style.display = "none";
+
+  idleWarningOpen = false;
+
+  if (warningCountdownTimer) {
+    clearInterval(warningCountdownTimer);
+    warningCountdownTimer = null;
+  }
+}
+
+function continueSession(){
+  closeIdleWarning();
+  lastActiveTime = Date.now();
+  toast("已繼續使用，重新開始計時");
+}
+
+function forceLogoutNow(){
+  closeIdleWarning();
+  logout();
+}
+
+function goPanel(panelId){
+  document.querySelectorAll(".panel").forEach(p=>p.style.display="none");
+  const panel = document.getElementById(panelId);
+  if(panel) panel.style.display = "block";
+}
+
+function setActiveMainMenu(btnId){
+  document.querySelectorAll(".menu-item").forEach(b=>b.classList.remove("active"));
+  const btn = document.getElementById(btnId);
+  if(btn) btn.classList.add("active");
+}
+
+function openPending(){
+  closeReviewMenu();
+  setActiveMainMenu("menuPendingBtn");
+  goPanel("panelPending");
+}
+
+function toggleReviewMenu(){
+  const group = document.getElementById("reviewMenuGroup");
+  const isOpen = group.classList.contains("open");
+  if(isOpen){
+    group.classList.remove("open");
+    setActiveMainMenu("menuReviewBtn");
+    goPanel("panelReviewSearch");
+  }else{
+    group.classList.add("open");
+    setActiveMainMenu("menuReviewBtn");
+    goPanel("panelReviewSearch");
+    const subBtn = document.querySelector(`.menu-sub[data-mode="${searchMode}"]`);
+    if(subBtn) setSearchMode(searchMode, subBtn);
+  }
+}
+
+function closeReviewMenu(){
+  document.getElementById("reviewMenuGroup").classList.remove("open");
+}
+
+function setSearchMode(mode, btnEl){
+  searchMode = mode;
+
+  document.getElementById("reviewMenuGroup").classList.add("open");
+  setActiveMainMenu("menuReviewBtn");
+  goPanel("panelReviewSearch");
+
+  document.querySelectorAll(".menu-sub").forEach(b=>b.classList.remove("active"));
+  if(btnEl) btnEl.classList.add("active");
+
+  const modeNameMap = {
+    all: "綜合查詢",
+    time: "依時間做查詢",
+    student: "依學生資訊查詢",
+    status: "依申請狀態查詢",
+    activity: "依申請項目查詢",
+  };
+  document.getElementById("searchModeHint").innerText = "目前模式：" + (modeNameMap[mode] || "綜合查詢");
+
+  const rowDate = document.getElementById("rowDate");
+  const rowStudent = document.getElementById("rowStudent");
+  const rowStatus = document.getElementById("rowStatus");
+  const rowActivity = document.getElementById("rowActivity");
+
+  rowDate.style.display = "none";
+  rowStudent.style.display = "none";
+  rowStatus.style.display = "none";
+  rowActivity.style.display = "none";
+
+  if(mode === "all"){
+    rowDate.style.display = "grid";
+    rowStudent.style.display = "block";
+    rowStatus.style.display = "block";
+    rowActivity.style.display = "block";
+  }else if(mode === "time"){
+    rowDate.style.display = "grid";
+  }else if(mode === "student"){
+    rowStudent.style.display = "block";
+  }else if(mode === "status"){
+    rowStatus.style.display = "block";
+  }else if(mode === "activity"){
+    rowActivity.style.display = "block";
+  }
+}
+
+function togglePasswordVisibility(){
+  const pwd = document.getElementById("p");
+  const icon = document.getElementById("togglePasswordIcon");
+  const btn = document.getElementById("togglePasswordBtn");
+
+  if(!pwd || !icon || !btn) return;
+
+  const isHidden = pwd.type === "password";
+
+  if(isHidden){
+    pwd.type = "text";
+    icon.src = "https://i.ibb.co/JRQ5nzQP/431796.png";
+    icon.alt = "顯示密碼";
+    btn.setAttribute("aria-label", "隱藏密碼");
+  }else{
+    pwd.type = "password";
+    icon.src = "https://i.ibb.co/9mqX5V6L/10968475.png";
+    icon.alt = "隱藏密碼";
+    btn.setAttribute("aria-label", "顯示密碼");
+  }
+}
+
+function loginReviewer(){
+  if(loginLock) return;
+
+  const uEl = document.getElementById("u");
+  const pEl = document.getElementById("p");
+  const btn = document.getElementById("loginBtn");
+
+  const u = (uEl.value || "").trim();
+  const p = (pEl.value || "");
+
+  if(!u || !p){
+    toast("請輸入帳號與密碼");
+    return;
+  }
+
+  loginLock = true;
+  btn.disabled = true;
+  uEl.disabled = true;
+  pEl.disabled = true;
+  btn.classList.add("is-loading");
+
+google.script.run
+  .withSuccessHandler(res=>{
+    if(!res || !res.success){
+      toast("登入失敗（帳密錯誤或未啟用）");
+      resetLogin();
+      return;
+    }
+
+    role = res.role;
+    email = res.email;
+
+    localStorage.setItem("reviewerLogin", JSON.stringify({
+      role: res.role,
+      email: res.email,
+      name: res.name,
+      loginAt: Date.now()
+    }));
+
+    document.getElementById("loginCard").style.display = "none";
+    document.getElementById("main").style.display = "block";
+
+    lastActiveTime = Date.now();
+    startAutoLogoutWatcher();
+
+    const profile = res.profile || {};
+    const pending = res.pending || [];
+
+    const displayName = profile.displayName || res.name || res.email;
+    const title = `${profile.orgLabel || ""}${displayName}老師`;
+    document.getElementById("teacherDisplayTitle").innerText = "👩‍🏫 " + title;
+    document.getElementById("teacherDisplaySub").innerText =
+      "審核範圍：" + (profile.scopesText || "—");
+
+    closeReviewMenu();
+    openPending();
+
+    const count = pending.length;
+    document.getElementById("pendingCount").innerText = "待審：" + count + " 筆";
+    document.getElementById("newBadge").style.display = (count > lastPendingCount) ? "inline-block" : "none";
+    lastPendingCount = count;
+
+    document.getElementById("pendingCountBig").innerText = String(count);
+    document.getElementById("menuPendingCount").innerText = String(count);
+
+    const pill = document.getElementById("menuPendingCount");
+    pill.classList.toggle("is-zero", count === 0);
+    pill.classList.toggle("attention", count > 0);
+
+    const now = new Date();
+    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+    let todayNew = 0;
+    pending.forEach(r=>{
+      const raw = String(r.created_at || "").trim();
+      const d = parseDateLoose(raw);
+      if(!d) return;
+      if(d >= startOfToday) todayNew++;
+    });
+
+    document.getElementById("sumPending").innerText = String(count);
+    document.getElementById("sumTodayNew").innerText = String(todayNew);
+
+    const ps = document.getElementById("pendingSummary");
+    if(ps) ps.classList.toggle("has-pending", count > 0);
+
+    renderList(pending);
+    document.getElementById("refreshInfo").innerText =
+      "最後更新：" + new Date().toLocaleTimeString();
+
+    resetLogin();
+  })
+  .withFailureHandler(err=>{
+    toast("系統錯誤：" + (err && err.message ? err.message : err));
+    resetLogin();
+  })
+  .loginAndInit(u, p);
+
+  function resetLogin(){
+    loginLock = false;
+    btn.disabled = false;
+    uEl.disabled = false;
+    pEl.disabled = false;
+    btn.classList.remove("is-loading");
+  }
+}
+
+function logout(isAuto=false){
+  teacherMaintenanceForcedLogout = false;
+  localStorage.removeItem("reviewerLogin");
+
+  if(autoLogoutTimer){
+    clearInterval(autoLogoutTimer);
+    autoLogoutTimer = null;
+  }
+
+  if(warningCountdownTimer){
+    clearInterval(warningCountdownTimer);
+    warningCountdownTimer = null;
+  }
+
+  idleWarningOpen = false;
+
+  const idleMask = document.getElementById("idleModalMask");
+  if(idleMask){
+    idleMask.style.display = "none";
+  }
+
+  role = "";
+  email = "";
+  lastPendingCount = 0;
+  loginLock = false;
+
+  document.getElementById("main").style.display = "none";
+  document.getElementById("loginCard").style.display = "block";
+  setTimeout(scrollToLogin, 0);
+
+  const uEl = document.getElementById("u");
+  const pEl = document.getElementById("p");
+  const btn = document.getElementById("loginBtn");
+
+  uEl.value = "";
+  pEl.value = "";
+  uEl.disabled = false;
+  pEl.disabled = false;
+
+  btn.disabled = false;
+  btn.classList.remove("is-loading");
+  btn.blur();
+
+  document.getElementById("teacherDisplayTitle").innerText = "👩‍🏫 老師";
+  document.getElementById("teacherDisplaySub").innerText = "審核範圍：—";
+
+  document.getElementById("list").innerHTML = "";
+  document.getElementById("pendingCount").innerText = "待審：0 筆";
+  document.getElementById("newBadge").style.display = "none";
+  document.getElementById("refreshInfo").innerText = "";
+
+  document.getElementById("pendingCountBig").innerText = "0";
+  document.getElementById("menuPendingCount").innerText = "0";
+  document.getElementById("sumPending").innerText = "0";
+  document.getElementById("sumTodayNew").innerText = "0";
+  document.getElementById("pendingSummary").classList.remove("has-pending");
+
+  closeReviewMenu();
+  closeModal();
+
+  if(!isAuto) toast("已成功登出");
+
+  const heroImg = document.querySelector(".login-hero img");
+  if (heroImg) {
+    heroImg.style.animation = "none";
+    heroImg.offsetHeight;
+    requestAnimationFrame(() => {
+      heroImg.style.animation = "";
+    });
+  }
+}
+
+function refreshPending(){
+  const info = document.getElementById("refreshInfo");
+  const btn = document.getElementById("sidebarRefreshBtn");
+
+  info.innerText = "更新中…";
+  if(btn){
+    btn.disabled = true;
+    btn.classList.add("is-loading");
+  }
+
+  google.script.run
+    .withSuccessHandler(rows=>{
+      const list = rows || [];
+      const count = list.length;
+
+      document.getElementById("pendingCount").innerText = "待審：" + count + " 筆";
+      document.getElementById("newBadge").style.display = (count > lastPendingCount) ? "inline-block" : "none";
+      lastPendingCount = count;
+
+      document.getElementById("pendingCountBig").innerText = String(count);
+      document.getElementById("menuPendingCount").innerText = String(count);
+
+      const pill = document.getElementById("menuPendingCount");
+      pill.classList.toggle("is-zero", count === 0);
+      pill.classList.toggle("attention", count > 0);
+
+      const now = new Date();
+      const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+      let todayNew = 0;
+      list.forEach(r=>{
+        const raw = String(r.created_at || "").trim();
+        const d = parseDateLoose(raw);
+        if(!d) return;
+        if(d >= startOfToday) todayNew++;
+      });
+
+      document.getElementById("sumPending").innerText = String(count);
+      document.getElementById("sumTodayNew").innerText = String(todayNew);
+
+      const ps = document.getElementById("pendingSummary");
+      if(ps) ps.classList.toggle("has-pending", count > 0);
+
+      renderList(list);
+
+      info.innerText = "最後更新：" + new Date().toLocaleTimeString();
+
+      if(btn){
+        btn.disabled = false;
+        btn.classList.remove("is-loading");
+      }
+    })
+    .withFailureHandler(err=>{
+      info.innerText = "更新失敗：" + (err && err.message ? err.message : err);
+
+      if(btn){
+        btn.disabled = false;
+        btn.classList.remove("is-loading");
+      }
+    })
+    .getPendingSubmissions(role, email);
+}
+
+function parseDateLoose(s){
+  if(!s) return null;
+
+  let d = new Date(s);
+  if(!isNaN(d.getTime())) return d;
+
+  const m = s.match(/(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})(?:\s+(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?/);
+  if(m){
+    const Y = Number(m[1]), Mo = Number(m[2]) - 1, Da = Number(m[3]);
+    const hh = Number(m[4] || 0), mm = Number(m[5] || 0), ss = Number(m[6] || 0);
+    d = new Date(Y, Mo, Da, hh, mm, ss);
+    if(!isNaN(d.getTime())) return d;
+  }
+  return null;
+}
+
+function renderList(rows){
+  const box = document.getElementById("list");
+  box.innerHTML = "";
+
+  console.log("renderList rows =", rows);
+
+  if(!rows || rows.length === 0){
+    box.innerHTML = "<div style='text-align:center;color:#666'>目前沒有待審資料</div>";
+    return;
+  }
+
+  try {
+    rows.forEach(r => {
+      const applyTime = String(r.created_at || "").trim();
+      const pts = Number(getPointByActivity(r.activity) || 0);
+
+      const fileHtml = r.fileUrl
+        ? `
+          <span>學生附件：</span>
+          <a class="outline-btn small" href="${escapeHtml(r.fileUrl)}" target="_blank" rel="noopener">
+            📎 開啟附件
+          </a>
+        `
+        : `<span>學生附件：無</span>`;
+
+      box.innerHTML += `
+        <div class="item" data-points="${pts}">
+          <div class="filebox">
+            <div class="filebox-left">
+              ${fileHtml}
+            </div>
+            <div class="filebox-right">
+              申請時間：${escapeHtml(applyTime || "—")}
+            </div>
+          </div>
+
+          <div class="item-middle">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <div class="item-title">${escapeHtml(r.activity || "")}</div>
+              <span class="badge wait">待審</span>
+            </div>
+
+            <div class="item-meta">
+              <div>學院：${escapeHtml(r.college || "")}</div>
+              <div>系級：${escapeHtml(r.dept || "")}</div>
+              <div>學生：${escapeHtml(r.studentName || "")}</div>
+              <div>學號：${escapeHtml(r.studentNo || "")}</div>
+            </div>
+          </div>
+
+          <div class="item-actions">
+            <button class="small" onclick="openApprove(${Number(r.row)})">通過</button>
+            <button class="small danger" onclick="openReject(${Number(r.row)})">退件</button>
+          </div>
+        </div>
+      `;
+    });
+  } catch (err) {
+    console.error("renderList failed:", err);
+    box.innerHTML = `
+      <div style="text-align:center;color:#b91c1c">
+        待審資料顯示失敗：${escapeHtml(err?.message || String(err))}
+      </div>
+    `;
+  }
+}
+
+function showModal(){
+  document.getElementById("actionModalMask").style.display = "flex";
+}
+
+function closeModal(){
+  document.getElementById("actionModalMask").style.display = "none";
+  currentAction = "";
+  currentRow = null;
+  document.getElementById("approveNotifyBlock").style.display = "none";
+  document.getElementById("rejectReasonBlock").style.display = "none";
+}
+
+function closeModalByMask(e){
+  if(e.target && e.target.id === "actionModalMask") closeModal();
+}
+
+function confirmAction(){
+  const confirmBtn = document.getElementById("modalConfirmBtn");
+  confirmBtn.classList.add("is-loading");
+  confirmBtn.disabled = true;
+
+  const note = (document.getElementById("modalNote").value || "").trim();
+
+  if(currentAction === "reject"){
+    const reason = (document.getElementById("modalRejectReason")?.value || "").trim();
+    const extra  = (document.getElementById("modalRejectExtra")?.value || "").trim();
+    const notify = !!document.getElementById("modalNotifyStudent")?.checked;
+
+    if(!reason){
+      toast("請選擇退回原因");
+      confirmBtn.classList.remove("is-loading");
+      confirmBtn.disabled = false;
+      return;
+    }
+    if(reason === "其他" && !extra){
+      toast("請補充說明（其他原因必填）");
+      confirmBtn.classList.remove("is-loading");
+      confirmBtn.disabled = false;
+      return;
+    }
+
+    const finalNote = (reason === "其他") ? (`其他：${extra}`) : reason;
+
+    google.script.run
+      .withSuccessHandler(()=>{
+        toast(notify ? "已退件並通知學生" : "已退件（未通知學生）");
+        closeModal();
+        refreshPending();
+        confirmBtn.classList.remove("is-loading");
+        confirmBtn.disabled = false;
+      })
+      .withFailureHandler(err=>{
+        toast("退件失敗：" + (err && err.message ? err.message : err));
+        confirmBtn.classList.remove("is-loading");
+        confirmBtn.disabled = false;
+      })
+      .returnSubmission(currentRow, email, finalNote, notify);
+
+    return;
+  }
+
+  google.script.run
+    .withSuccessHandler(async (check)=>{
+      if(check && check.over){
+        const ok = await bottomConfirm(check.message, {
+          title: "⚠️ 活動次數警告",
+          okText: "仍要強制通過",
+          cancelText: "取消",
+          okDanger: true
+        });
+
+        if(!ok){
+          confirmBtn.classList.remove("is-loading");
+          confirmBtn.disabled = false;
+          return;
+        }
+      }
+
+      const notifyApprove = !!document.getElementById("modalNotifyStudentApprove")?.checked;
+
+      google.script.run
+        .withSuccessHandler(()=> {
+          toast(notifyApprove ? "已通過審核並通知學生（點數已自動核發）" : "已通過審核（未通知學生，點數已自動核發）");
+          closeModal();
+          refreshPending();
+          confirmBtn.classList.remove("is-loading");
+          confirmBtn.disabled = false;
+        })
+        .withFailureHandler(err=>{
+          toast("通過失敗：" + (err && err.message ? err.message : err));
+          confirmBtn.classList.remove("is-loading");
+          confirmBtn.disabled = false;
+        })
+        .approveSubmission(currentRow, email, note, notifyApprove);
+    })
+    .withFailureHandler(err=>{
+      toast("檢查失敗：" + (err && err.message ? err.message : err));
+      confirmBtn.classList.remove("is-loading");
+      confirmBtn.disabled = false;
+    })
+    .checkApproveOverLimit(currentRow);
+}
+
+function openApprove(row){
+  currentAction = "approve";
+  currentRow = Number(row);
+
+  const item = document.querySelector(`button[onclick="openApprove(${row})"]`)?.closest(".item");
+  const pts = Number(item?.dataset.points || 0);
+
+  document.getElementById("modalTitle").innerText = "✅ 通過申請";
+  document.getElementById("modalSub").innerText = "";
+
+  const hint = document.getElementById("autoPointHint");
+  hint.style.display = "block";
+  hint.innerText = `此申請通過後，學生將獲得 ${pts} 點（系統自動核發）`;
+
+  document.getElementById("noteLabel").innerText = "審核意見（可不填）";
+  document.getElementById("modalConfirmBtn").innerText = "確認通過";
+  document.getElementById("modalConfirmBtn").className = "";
+  document.getElementById("rejectReasonBlock").style.display = "none";
+  document.getElementById("approveNotifyBlock").style.display = "block";
+  document.getElementById("modalNotifyStudentApprove").checked = true;
+  document.getElementById("modalNote").style.display = "block";
+  document.getElementById("modalNote").value = "";
+  showModal();
+}
+
+function openReject(row){
+  currentAction = "reject";
+  currentRow = Number(row);
+
+  document.getElementById("modalTitle").innerText = "⛔ 退件";
+  document.getElementById("modalSub").innerText = "請輸入退件原因";
+  document.getElementById("approveNotifyBlock").style.display = "none";
+
+  const hint = document.getElementById("autoPointHint");
+  hint.style.display = "none";
+  hint.innerText = "";
+
+  document.getElementById("noteLabel").innerText = "退件原因（必填）";
+  document.getElementById("modalConfirmBtn").innerText = "確認退件";
+  document.getElementById("modalConfirmBtn").className = "danger";
+  document.getElementById("rejectReasonBlock").style.display = "block";
+  document.getElementById("modalNote").style.display = "none";
+  document.getElementById("modalRejectReason").value = "";
+  document.getElementById("modalRejectExtra").value = "";
+  document.getElementById("modalRejectExtra").style.display = "none";
+  document.getElementById("modalNotifyStudent").checked = true;
+  document.getElementById("modalNote").value = "";
+  showModal();
+}
+
+function toast(msg){
+  const t = document.getElementById("toast");
+  if(!t) return;
+
+  t.innerText = msg;
+  t.style.opacity = "1";
+  t.style.transform = "translateX(-50%) translateY(0)";
+
+  setTimeout(()=>{
+    t.style.opacity = "0";
+    t.style.transform = "translateX(-50%) translateY(20px)";
+  }, 2200);
+}
+
+function escapeHtml(s){
+  return String(s == null ? "" : s)
+    .replace(/&/g,"&amp;")
+    .replace(/</g,"&lt;")
+    .replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;")
+    .replace(/'/g,"&#039;");
+}
+
+function toggleReview(card){
+  const isOpen = card.classList.contains("expanded");
+  document.querySelectorAll(".review-card.expanded").forEach(c=>{
+    if(c !== card) c.classList.remove("expanded");
+  });
+
+  if(isOpen){
+    card.classList.remove("expanded");
+  }else{
+    card.classList.add("expanded");
+    setTimeout(()=> card.scrollIntoView({behavior:"smooth", block:"start"}), 50);
+  }
+}
+
+function renderReviewedCard(r){
+  const statusClass = (r.status === "通過") ? "approved" : "rejected";
+
+  const fileHtml = r.fileUrl
+    ? '<a href="' + escapeHtml(r.fileUrl) + '" target="_blank" rel="noopener">📎 開啟附件</a>'
+    : '無';
+
+  return `
+    <div class="review-card" onclick="toggleReview(this)">
+      <div class="review-toggle">▼</div>
+      <div class="review-title">${escapeHtml(r.activity || "")}</div>
+
+      <div class="review-detail">
+        <div class="review-grid">
+          <div class="review-col">
+            <div class="review-row">
+              <span class="review-label">學生：</span>
+              <span class="review-value">${escapeHtml(r.studentName || "")}（${escapeHtml(r.studentNo || "")}）</span>
+            </div>
+            <div class="review-row">
+              <span class="review-label">上傳時間：</span>
+              <span class="review-value">${escapeHtml(r.submittedAt || "")}</span>
+            </div>
+            <div class="review-row">
+              <span class="review-label">附件：</span>
+              <span class="review-value">${fileHtml}</span>
+            </div>
+            <div class="review-row">
+              <span class="review-label">點數：</span>
+              <span class="review-value">${escapeHtml(String(r.points ?? ""))}</span>
+            </div>
+          </div>
+
+          <div class="review-col">
+            <div class="review-row">
+              <span class="review-label">審核老師：</span>
+              <span class="review-value">${escapeHtml(r.reviewer || "")}</span>
+            </div>
+            <div class="review-row">
+              <span class="review-label">審核時間：</span>
+              <span class="review-value">${escapeHtml(r.reviewedAt || "")}</span>
+            </div>
+            <div class="review-row">
+              <span class="review-label">狀態：</span>
+              <span class="review-value"><span class="status ${statusClass}">${escapeHtml(r.status || "")}</span></span>
+            </div>
+            <div class="review-row">
+              <span class="review-label">意見：</span>
+              <span class="review-value">${escapeHtml(r.note || "")}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function buildReviewFiltersByMode(){
+  const startDate = document.getElementById("qStartDate").value;
+  const endDate   = document.getElementById("qEndDate").value;
+
+  const studentEmail = document.getElementById("qStudentEmail").value.trim();
+  const studentNo    = document.getElementById("qStudentNo").value.trim();
+
+  const status       = (document.getElementById("qStatus")?.value || "").trim();
+  const activityGroup= (document.getElementById("qActivityGroup")?.value || "").trim();
+
+  switch(searchMode){
+    case "all":
+      return {
+        startDate, endDate,
+        studentEmail, studentNo,
+        status, activityGroup,
+        reviewerEmail: email,
+        role
+      };
+
+    case "time":
+      return {
+        startDate, endDate,
+        reviewerEmail: email,
+        role
+      };
+
+    case "student":
+      return {
+        studentEmail, studentNo,
+        reviewerEmail: email,
+        role
+      };
+
+    case "status":
+      return {
+        status,
+        reviewerEmail: email,
+        role
+      };
+
+    case "activity":
+      return {
+        activityGroup,
+        reviewerEmail: email,
+        role
+      };
+
+    default:
+      return { reviewerEmail: email, role };
+  }
+}
+
+function searchReviewRecords(){
+  const filters = buildReviewFiltersByMode();
+
+  const info = document.getElementById("reviewSearchInfo");
+  const box  = document.getElementById("reviewedList");
+
+  info.innerText = "查詢中…";
+  box.innerHTML = "";
+
+  google.script.run
+    .withSuccessHandler(rows=>{
+      rows = rows || [];
+      box.innerHTML = rows.length
+        ? rows.map(r => renderReviewedCard(r)).join("")
+        : "<div style='text-align:center;color:#666'>查無符合的審核紀錄</div>";
+      info.innerText = "查詢完成：" + rows.length + " 筆";
+    })
+    .withFailureHandler(err=>{
+      info.innerText = "查詢失敗：" + (err && err.message ? err.message : err);
+    })
+    .searchReviewRecords(filters);
+}
+
+const ACTIVITY_POINTS_MAP_RAW = {
+  "校內自主學習(TEEMI、EASY TEST、圖書館活動)": 1,
+  "校內(各院/系/中心)雙語競賽或活動": 1,
+  "校外雙語競賽": 2,
+  "校內英語角落輔導": 1,
+  "校內「雙語教育中心」舉辦之雙語競賽": 1,
+  "校內或校外英語講座": 1,
+  "英檢考試": 3,
+  "校內擔任EMI課程TA": 3
+};
+
+function normalizeActivityCategory(text){
+  const main = String(text || "")
+    .split("｜")[0]
+    .trim();
+
+  return String(main || "")
+    .replace(/\s/g, "")
+    .replace(/[()（）]/g, "")
+    .replace(/限選\d次/g, "")
+    .replace(/本校/g, "校內")
+    .replace(/「/g, "")
+    .replace(/」/g, "")
+    .trim();
+}
+
+function getPointByActivity(activity){
+  const category = normalizeActivityCategory(activity);
+
+  for (const [rawKey, points] of Object.entries(ACTIVITY_POINTS_MAP_RAW)) {
+    if (normalizeActivityCategory(rawKey) === category) {
+      return Number(points || 0);
+    }
+  }
+
+  return 0;
+}
+
+/* ===== 一般防複製限制 ===== */
+document.addEventListener("contextmenu", function(e){
+  e.preventDefault();
+});
+
+document.addEventListener("copy", function(e){
+  e.preventDefault();
+  toast("此頁面已停用複製功能");
+});
+
+document.addEventListener("cut", function(e){
+  e.preventDefault();
+});
+
+document.addEventListener("selectstart", function(e){
+  e.preventDefault();
+});
+
+document.addEventListener("dragstart", function(e){
+  e.preventDefault();
+});
+
+document.addEventListener("keydown", function(e){
+  const key = String(e.key || "").toLowerCase();
+  const isMac = /Mac|iPhone|iPad|iPod/i.test(navigator.platform);
+  const cmdOrCtrl = isMac ? e.metaKey : e.ctrlKey;
+
+  if (cmdOrCtrl && (key === "c" || key === "a")) {
+    e.preventDefault();
+    toast(key === "c" ? "此頁面已停用複製功能" : "此頁面已停用全選功能");
+  }
+}, true);
+
+document.addEventListener("DOMContentLoaded", () => {
+  flatpickr.localize(flatpickr.l10ns["zh_tw"]);
+
+  const fpOpts = {
+    dateFormat: "Y-m-d",
+    allowInput: false,
+    clickOpens: true,
+    disableMobile: true,
+  };
+
+  const fpStart = flatpickr("#qStartDate", fpOpts);
+  const fpEnd   = flatpickr("#qEndDate", fpOpts);
+
+  fpStart.set("onChange", (selectedDates) => {
+    const d = selectedDates && selectedDates[0] ? selectedDates[0] : null;
+    fpEnd.set("minDate", d);
+  });
+
+  fpEnd.set("onChange", (selectedDates) => {
+    const d = selectedDates && selectedDates[0] ? selectedDates[0] : null;
+    fpStart.set("maxDate", d);
+  });
+
+  bindRejectReasonUI();
+
+  // 這段新增：按 Enter 直接登入
+  ["u", "p"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          loginReviewer();
+        }
+      });
+    }
+  });
+
+  const saved = localStorage.getItem("reviewerLogin");
+
+  if(!saved){
+    const heroImg = document.querySelector(".login-hero img");
+    if(heroImg && !heroImg.complete){
+      heroImg.addEventListener("load", () => scrollToLogin(), { once:true });
+    }else{
+      scrollToLogin();
+    }
+    return;
+  }
+
+  try {
+    const data = JSON.parse(saved);
+    if (!data.email || !data.role) throw new Error("bad saved");
+
+    const idleMin = (Date.now() - (data.loginAt || 0)) / 60000;
+    if (idleMin >= 20) {
+      localStorage.removeItem("reviewerLogin");
+      scrollToLogin();
+      return;
+    }
+
+    role = data.role;
+    email = data.email;
+
+    document.getElementById("loginCard").style.display = "none";
+    document.getElementById("main").style.display = "block";
+
+    lastActiveTime = Date.now();
+    startAutoLogoutWatcher();
+
+    google.script.run
+      .withSuccessHandler(profile=>{
+        const displayName = profile.displayName || data.name || data.email;
+        const title = `${profile.orgLabel || ""}${displayName}老師`;
+        document.getElementById("teacherDisplayTitle").innerText = "👩‍🏫 " + title;
+        document.getElementById("teacherDisplaySub").innerText = "審核範圍：" + (profile.scopesText || "—");
+      })
+      .withFailureHandler(()=>{
+        document.getElementById("teacherDisplayTitle").innerText = "👩‍🏫 " + ((data.name || data.email) + " 老師");
+        document.getElementById("teacherDisplaySub").innerText = "審核範圍：—";
+      })
+      .getReviewerProfile(role, email);
+
+    closeReviewMenu();
+    openPending();
+    refreshPending();
+
+  } catch (e) {
+    localStorage.removeItem("reviewerLogin");
+    scrollToLogin();
+  }
+});
+
+function bindRejectReasonUI(){
+  const sel = document.getElementById("modalRejectReason");
+  const extra = document.getElementById("modalRejectExtra");
+  if(!sel || !extra) return;
+
+  if(sel.dataset.bound === "1") return;
+  sel.dataset.bound = "1";
+
+  sel.addEventListener("change", ()=>{
+    extra.style.display = (sel.value === "其他") ? "block" : "none";
+  });
+}
+
+function bottomConfirm(message, opts = {}){
+  const box = document.getElementById("bottomConfirm");
+  const titleEl = document.getElementById("bcTitle");
+  const msgEl = document.getElementById("bcMsg");
+  const okBtn = document.getElementById("bcOk");
+  const cancelBtn = document.getElementById("bcCancel");
+
+  titleEl.innerText = opts.title || "⚠️ 活動次數警告";
+  msgEl.innerText = message || "";
+
+  okBtn.innerText = opts.okText || "確定";
+  cancelBtn.innerText = opts.cancelText || "取消";
+
+  okBtn.className = opts.okDanger ? "danger" : "";
+
+  box.classList.add("show");
+
+  return new Promise(resolve => {
+    const cleanup = () => {
+      box.classList.remove("show");
+      okBtn.onclick = null;
+      cancelBtn.onclick = null;
+      document.removeEventListener("keydown", onKey);
+    };
+
+    const onKey = (e) => {
+      if(e.key === "Escape"){ cleanup(); resolve(false); }
+      if(e.key === "Enter"){ cleanup(); resolve(true); }
+    };
+    document.addEventListener("keydown", onKey);
+
+    okBtn.onclick = () => { cleanup(); resolve(true); };
+    cancelBtn.onclick = () => { cleanup(); resolve(false); };
+  });
+}
+
+if ("scrollRestoration" in history) {
+  history.scrollRestoration = "manual";
+}
+
+function scrollToLogin(){
+  const target = document.getElementById("u");
+  if(!target) return;
+
+  target.scrollIntoView({ behavior: "smooth", block: "center" });
+  setTimeout(() => target.scrollIntoView({ behavior: "smooth", block: "center" }), 120);
+  setTimeout(() => target.scrollIntoView({ behavior: "smooth", block: "center" }), 320);
+}
+
+window.addEventListener("load", () => {
+  const saved = localStorage.getItem("reviewerLogin");
+  if(!saved){
+    scrollToLogin();
+  }
+});
+</script>
+
+<script>
+(function(){
+  const POLL_MS = 2000;
+
+  const style = document.createElement("style");
+  style.textContent = `
+    .teacher-maint-banner{
+      display:none;
+      margin:0 0 16px;
+    }
+    .teacher-maint-banner.show{display:block;}
+    .teacher-maint-banner .inner{
+      display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+      padding:14px 16px;border-radius:18px;
+      background:linear-gradient(180deg,#fffaf1 0%,#fff 100%);
+      border:1px solid #f4dfb8;color:#8a5a00;font-weight:900;
+      box-shadow:0 8px 18px rgba(245,158,11,.08);
+    }
+    .teacher-maint-banner.soon .inner{
+      background:linear-gradient(180deg,#fff1e7 0%,#fff7f2 100%);
+      border-color:#f59e0b;color:#9a3412;box-shadow:0 12px 24px rgba(245,158,11,.22);
+      animation: teacherMaintPulse .9s ease-in-out infinite;
+    }
+    .teacher-maint-banner.urgent .inner{
+      background:linear-gradient(180deg,#ffe4e6 0%,#fff1f2 100%);
+      border-color:#ef4444;color:#b91c1c;box-shadow:0 12px 24px rgba(239,68,68,.22);
+      animation: teacherMaintPulse .55s ease-in-out infinite;
+    }
+    .teacher-maint-badge{
+      display:inline-flex;align-items:center;justify-content:center;padding:4px 10px;
+      border-radius:999px;background:#fff3e6;border:1px solid #f1d2aa;color:#b45309;
+      font-size:12px;font-weight:1000;white-space:nowrap;
+    }
+    @keyframes teacherMaintPulse{0%{transform:scale(1)}50%{transform:scale(1.012)}100%{transform:scale(1)}}
+  `;
+  document.head.appendChild(style);
+
+  function ensureTeacherMaintenanceUi(){
+    const loginCard = document.getElementById("loginCard");
+    const main = document.getElementById("main");
+
+    if (loginCard && !document.getElementById("teacherMaintenanceLoginBanner")) {
+      loginCard.insertAdjacentHTML("afterbegin", `
+        <div id="teacherMaintenanceLoginBanner" class="teacher-maint-banner">
+          <div class="inner">
+            <span class="teacher-maint-badge">貼心提醒</span>
+            <span id="teacherMaintenanceLoginBannerText"></span>
+          </div>
+        </div>
+      `);
+    }
+
+    const content = main && main.querySelector(".content");
+    if (content && !document.getElementById("teacherMaintenanceMainBanner")) {
+      content.insertAdjacentHTML("afterbegin", `
+        <div id="teacherMaintenanceMainBanner" class="teacher-maint-banner">
+          <div class="inner">
+            <span class="teacher-maint-badge">貼心提醒</span>
+            <span id="teacherMaintenanceMainBannerText"></span>
+          </div>
+        </div>
+      `);
+    }
+
+    if (!document.getElementById("teacherMaintenanceOverlay")) {
+      document.body.insertAdjacentHTML("beforeend", `
+        <div id="teacherMaintenanceOverlay" style="display:none;position:fixed;inset:0;z-index:10080;background:rgba(255,248,240,.78);backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:24px;">
+          <div style="width:min(520px,92vw);background:linear-gradient(180deg,#fffdf9 0%,#fff7f0 100%);border:1px solid #f3dcc2;border-radius:24px;padding:28px 24px;box-shadow:0 22px 50px rgba(180,120,40,.12);text-align:center;">
+            <div style="display:inline-flex;padding:6px 12px;border-radius:999px;background:#fff3e6;border:1px solid #f1d2aa;color:#9a6700;font-size:12px;font-weight:900;margin-bottom:12px;">系統貼心提醒</div>
+            <h3 style="font-size:24px;font-weight:1000;color:#8a5a00;margin:0 0 10px;">老師後台暫時維護中</h3>
+            <p id="teacherMaintenanceMessageText" style="font-size:15px;font-weight:800;color:#6b4d1f;line-height:1.8;margin:0 0 12px;">老師審核後台維護中，造成不便敬請見諒。</p>
+            <div id="teacherMaintenanceCountdownText" style="margin-top:16px;padding:12px 14px;border-radius:16px;background:#fff;border:1px solid #f2dfbf;color:#7a5200;font-size:16px;font-weight:1000;">預計恢復時間計算中…</div>
+            <div id="teacherMaintenanceSubtext" style="margin-top:10px;font-size:13px;font-weight:800;color:#8b6b3f;"></div>
+          </div>
+        </div>
+      `);
+    }
+  }
+
+  let teacherMaintenanceCfg = null;
+  let teacherMaintenanceTickTimer = null;
+  let teacherMaintenanceFetchTimer = null;
+  let teacherMaintenanceForcedLogout = false;
+
+  function isTeacherLoggedIn(){
+    const main = document.getElementById("main");
+    return !!(main && main.style.display !== "none");
+  }
+
+  function applyTeacherMaintenanceLock(cfg){
+    if (teacherMaintenanceForcedLogout || !isTeacherLoggedIn()) return;
+    teacherMaintenanceForcedLogout = true;
+    renderTeacherMaintenanceUi(cfg || teacherMaintenanceCfg || {});
+    setTimeout(() => {
+      logout(true);
+      teacherMaintenanceForcedLogout = false;
+    }, 0);
+  }
+
+  function parseMaintenanceDatetime(text) {
+  if (!text) return null;
+
+  const m = String(text).trim().match(
+    /^(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})\s+(\d{1,2}):(\d{2})(?::(\d{2}))?$/
+  );
+  if (!m) return null;
+
+  const [, y, mo, d, h, mi, ss] = m;
+  return new Date(
+    Number(y),
+    Number(mo) - 1,
+    Number(d),
+    Number(h),
+    Number(mi),
+    Number(ss || 0),
+    0
+  );
+}
+
+  function getTeacherMaintenancePhase(cfg){
+    const now = new Date();
+    const enabled = !!cfg?.enabled;
+    const startAt = parseMaintenanceDatetime(cfg?.start || "");
+    const untilAt = parseMaintenanceDatetime(cfg?.until || "");
+    if (!enabled || !startAt || !untilAt || untilAt <= startAt) {
+      return { phase: "idle", now, startAt: null, untilAt: null };
+    }
+    if (now < startAt) return { phase: "before", now, startAt, untilAt };
+    if (now >= startAt && now < untilAt) return { phase: "active", now, startAt, untilAt };
+    return { phase: "ended", now, startAt, untilAt };
+  }
+
+  function formatDuration(ms){
+    const totalMin = Math.max(0, Math.ceil(Number(ms || 0) / 60000));
+    const days = Math.floor(totalMin / (24 * 60));
+    const hours = Math.floor((totalMin % (24 * 60)) / 60);
+    const minutes = totalMin % 60;
+    const parts = [];
+    if (days > 0) parts.push(`${days} 天`);
+    if (hours > 0) parts.push(`${hours} 小時`);
+    if (minutes > 0 || parts.length === 0) parts.push(`${minutes} 分鐘`);
+    return parts.join(" ");
+  }
+
+  function formatClock(date){
+    const p = n => String(n).padStart(2, "0");
+    return `${date.getFullYear()}/${p(date.getMonth()+1)}/${p(date.getDate())} ${p(date.getHours())}:${p(date.getMinutes())}`;
+  }
+
+  function setBannerState(el, diff){
+    if (!el) return;
+    el.classList.remove("soon", "urgent");
+    if (diff <= 30000) el.classList.add("urgent");
+    else if (diff <= 10 * 60 * 1000) el.classList.add("soon");
+  }
+
+  function renderTeacherMaintenanceUi(cfg){
+    ensureTeacherMaintenanceUi();
+    teacherMaintenanceCfg = cfg || {};
+
+    const phase = getTeacherMaintenancePhase(teacherMaintenanceCfg);
+    const loginBanner = document.getElementById("teacherMaintenanceLoginBanner");
+    const loginText = document.getElementById("teacherMaintenanceLoginBannerText");
+    const mainBanner = document.getElementById("teacherMaintenanceMainBanner");
+    const mainText = document.getElementById("teacherMaintenanceMainBannerText");
+    const overlay = document.getElementById("teacherMaintenanceOverlay");
+    const msgEl = document.getElementById("teacherMaintenanceMessageText");
+    const countdownEl = document.getElementById("teacherMaintenanceCountdownText");
+    const subtextEl = document.getElementById("teacherMaintenanceSubtext");
+    const main = document.getElementById("main");
+
+    [loginBanner, mainBanner].forEach(el => {
+      if (!el) return;
+      el.classList.remove("show", "soon", "urgent");
+      el.style.display = "none";
+    });
+
+    if (phase.phase === "before") {
+      const diff = phase.startAt - phase.now;
+      const text = `貼心提醒 系統將於${formatClock(phase.startAt)}進行維護，距離開始還有 ${formatDuration(diff)}。`;
+      [loginBanner, mainBanner].forEach(el => {
+        if (!el) return;
+        el.style.display = "block";
+        el.classList.add("show");
+        setBannerState(el, diff);
+      });
+      if (loginText) loginText.textContent = text;
+      if (mainText) mainText.textContent = text;
+      if (overlay) overlay.style.display = "none";
+      if (main) {
+        main.style.pointerEvents = "";
+        main.style.filter = "";
+      }
+      return;
+    }
+
+    if (phase.phase === "active") {
+      if (overlay) overlay.style.display = "flex";
+      if (msgEl) msgEl.textContent = String(cfg?.message || "老師審核後台維護中，造成不便敬請見諒。").trim();
+      if (countdownEl) countdownEl.textContent = `預計約 ${formatDuration(phase.untilAt - phase.now)} 後恢復`;
+      if (subtextEl) subtextEl.textContent = `維護時段：${formatClock(phase.startAt)} ~ ${formatClock(phase.untilAt)}`;
+      if (main) {
+        main.style.pointerEvents = "none";
+        main.style.filter = "blur(1.5px)";
+      }
+      applyTeacherMaintenanceLock(cfg);
+      return;
+    }
+
+    if (overlay) overlay.style.display = "none";
+    if (main) {
+      main.style.pointerEvents = "";
+      main.style.filter = "";
+    }
+  }
+
+  async function fetchTeacherMaintenanceStatus(){
+    return new Promise(resolve => {
+      google.script.run
+        .withSuccessHandler(cfg => resolve(cfg?.teacher || {}))
+        .withFailureHandler(() => resolve({ enabled: false, start: "", until: "", message: "" }))
+        .getMaintenanceStatus();
+    });
+  }
+
+  async function syncTeacherMaintenanceUi(){
+    teacherMaintenanceForcedLogout = false;
+    const cfg = await fetchTeacherMaintenanceStatus();
+    renderTeacherMaintenanceUi(cfg);
+    return cfg;
+  }
+
+  function startTeacherMaintenanceLoops(){
+    clearInterval(teacherMaintenanceTickTimer);
+    clearInterval(teacherMaintenanceFetchTimer);
+
+    teacherMaintenanceTickTimer = setInterval(() => {
+      renderTeacherMaintenanceUi(teacherMaintenanceCfg || {});
+    }, 1000);
+
+    teacherMaintenanceFetchTimer = setInterval(async () => {
+      const cfg = await fetchTeacherMaintenanceStatus();
+      renderTeacherMaintenanceUi(cfg);
+    }, POLL_MS);
+  }
+
+  window.guardTeacherMaintenance = function(){
+    const phase = getTeacherMaintenancePhase(teacherMaintenanceCfg || {});
+    if (phase.phase !== "active") return false;
+    renderTeacherMaintenanceUi(teacherMaintenanceCfg || {});
+    if (typeof toast === "function") toast("老師端目前維護中，造成不便敬請見諒。");
+    return true;
+  };
+
+  const originalLoginReviewer = window.loginReviewer;
+  if (typeof originalLoginReviewer === "function") {
+    window.loginReviewer = function(){
+      const phase = getTeacherMaintenancePhase(teacherMaintenanceCfg || {});
+      if (phase.phase === "active") {
+        renderTeacherMaintenanceUi(teacherMaintenanceCfg || {});
+        if (typeof toast === "function") toast("老師端目前維護中，造成不便敬請見諒。");
+        return;
+      }
+      return originalLoginReviewer.apply(this, arguments);
+    };
+  }
+
+  const originalRefreshPending = window.refreshPending;
+  if (typeof originalRefreshPending === "function") {
+    window.refreshPending = function(){
+      if (window.guardTeacherMaintenance()) return;
+      return originalRefreshPending.apply(this, arguments);
+    };
+  }
+
+  document.addEventListener("DOMContentLoaded", async () => {
+    ensureTeacherMaintenanceUi();
+    await syncTeacherMaintenanceUi();
+    startTeacherMaintenanceLoops();
+  });
+})();
+
+function splitActivityDisplay(activity) {
+  const raw = String(activity || "").trim();
+  if (!raw) {
+    return { main: "", subs: [] };
+  }
+
+  const parts = raw
+    .split("｜")
+    .map(s => String(s || "").trim())
+    .filter(Boolean);
+
+  return {
+    main: parts[0] || "",
+    subs: parts.slice(1)
+  };
+}
+
+function renderActivityDisplay(activity) {
+  const parsed = splitActivityDisplay(activity);
+
+  const subHtml = parsed.subs.length
+    ? `<div class="item-title-sub">
+         ${parsed.subs.map(s => `<span class="item-title-chip">${escapeHtml(s)}</span>`).join("")}
+       </div>`
+    : "";
+
+  return `
+    <div class="item-title-wrap">
+      <div class="item-title-main">${escapeHtml(parsed.main)}</div>
+      ${subHtml}
+    </div>
+  `;
+}
+
+function notifyMaintenanceUpdated() {
+  try {
+    if ("BroadcastChannel" in window) {
+      const channel = new BroadcastChannel("maintenance_status_channel");
+      channel.postMessage({
+        type: "maintenance-updated",
+        at: Date.now()
+      });
+      channel.close();
+    }
+  } catch (_) {}
+
+  try {
+    localStorage.setItem("maintenance_status_updated_at", String(Date.now()));
+  } catch (_) {}
+}
+
+</script>
+
+</body>
+</html>

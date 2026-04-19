@@ -1,0 +1,3284 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>中心兌換後台</title>
+  <style>
+    :root{
+      --primary:#ef4b7a;
+      --primary-dark:#c92a5b;
+      --primary-soft:#fff1f5;
+      --accent:#4da3ff;
+      --success:#22c55e;
+      --success-dark:#15803d;
+      --warning:#f59e0b;
+      --danger:#dc2626;
+      --bg:#f8fafc;
+      --card:#ffffff;
+      --text:#0f172a;
+      --muted:#64748b;
+      --border:#e6eaf0;
+      --shadow-sm:0 4px 14px rgba(15,23,42,.05);
+      --shadow-md:0 10px 28px rgba(15,23,42,.07);
+      --radius-sm:12px;
+      --radius-md:16px;
+      --radius-lg:20px;
+      --radius-xl:24px;
+      --grad-main:linear-gradient(135deg, #ef4b7a 0%, #ff9a62 55%, #7ad7ff 100%);
+    }
+
+    *{ box-sizing:border-box; }
+
+    html, body{
+      margin:0;
+      padding:0;
+      min-height:100%;
+    }
+
+    body{
+      font-family:"Noto Sans TC", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      background: 
+        radial-gradient(760px 420px at 8% 0%, rgba(239, 75, 122, 0.10), transparent 58%),
+        radial-gradient(680px 400px at 100% 10%, rgba(122, 215, 255, 0.11), transparent 58%),
+        radial-gradient(620px 340px at 50% 100%, rgba(255, 184, 107, 0.10), transparent 58%),
+        linear-gradient(#fffbfc 0%, #f8fbff 100%);
+      color:var(--text);
+      line-height:1.8;
+      font-size:16px;
+      letter-spacing:.01em;
+    }
+
+    body, img, div, span, p, h1, h2, h3, h4, h5, h6, a, button, label,
+    .card, .panel-box, .tier-card, .section-desc, .hint-box, .footer-copyright{
+      -webkit-user-select:none;
+      -moz-user-select:none;
+      user-select:none;
+    }
+
+    input, textarea{
+      -webkit-user-select:text !important;
+      -moz-user-select:text !important;
+      user-select:text !important;
+    }
+
+    img{
+      -webkit-user-drag:none;
+      user-drag:none;
+      pointer-events:none;
+    }
+
+    html, body, button, a, input, textarea, select, *{
+      cursor:url("https://i.ibb.co/TMVg8hqv/304000.png") 0 0, auto !important;
+    }
+
+    .app{
+      min-height:100vh;
+      display:flex;
+      flex-direction:column;
+    }
+
+    .topbar{
+      position:sticky;
+      top:0;
+      z-index:30;
+      background:rgba(255,255,255,.82);
+      backdrop-filter:blur(12px);
+      border-bottom:1px solid rgba(239,75,122,.10);
+    }
+
+    .topbar-inner{
+      width:100%;
+      padding:14px 20px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      min-width:0;
+    }
+
+    .brand-badge{
+      width:42px;
+      height:42px;
+      border-radius:14px;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      background:linear-gradient(135deg, #fff 0%, #fff3f7 100%);
+      border:1px solid #ffd4df;
+      font-size:20px;
+      box-shadow:var(--shadow-sm);
+      flex-shrink:0;
+    }
+
+    .brand-text{
+      display:flex;
+      flex-direction:column;
+      min-width:0;
+    }
+
+    .brand-title{
+      font-size:20px;
+      font-weight:900;
+      letter-spacing:.03em;
+      background:var(--grad-main);
+      -webkit-background-clip:text;
+      background-clip:text;
+      color:transparent;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      line-height:1.2;
+    }
+
+    .brand-sub{
+      font-size:13px;
+      font-weight:800;
+      color:var(--muted);
+      line-height:1.35;
+    }
+
+    .wrap{
+      width:100%;
+      padding:20px;
+      flex:1;
+    }
+
+    .card{
+      position:relative;
+      overflow:hidden;
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:var(--radius-xl);
+      padding:24px;
+      box-shadow:0 10px 30px rgba(15,23,42,.06), 0 2px 8px rgba(239,75,122,.04);
+      margin:0 auto 16px;
+      max-width:1080px;
+    }
+
+    .section-head{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      margin-bottom:16px;
+      flex-wrap:wrap;
+      position:relative;
+      z-index:1;
+    }
+
+    .section-head h2{
+      margin:0;
+      font-weight:900;
+      letter-spacing:.02em;
+      line-height:1.3;
+      font-size:22px;
+    }
+
+    .section-desc{
+      color:var(--muted);
+      font-size:14px;
+      position:relative;
+      z-index:1;
+      line-height:1.7;
+    }
+
+    .panel-box{
+      background:linear-gradient(180deg, #fff 0%, #fcfdff 100%);
+      border:1px solid var(--border);
+      border-radius:20px;
+      padding:18px;
+      box-shadow:var(--shadow-sm);
+    }
+
+    .panel-title{
+      font-size:14px;
+      font-weight:1000;
+      color:#b45309;
+      margin:0;
+      letter-spacing:.06em;
+      line-height:1.5;
+    }
+
+    .row{ display:grid; gap:10px; align-items:center; margin:12px 0; }
+    .row.single{ grid-template-columns:130px 1fr; }
+    .row.grid-2{ display:grid; grid-template-columns:1fr 1fr; gap:16px; align-items:end; }
+
+    .label{
+      font-weight:1000;
+      color:var(--text);
+      line-height:1.5;
+      font-size:15px;
+    }
+    .input, input, textarea, select{
+      width:100%;
+      padding:12px 14px;
+      border-radius:16px;
+      border:1px solid #d8dee8;
+      background:#fff;
+      color:var(--text);
+      font-size:15px;
+      line-height:1.5;
+      outline:none;
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.85);
+      transition:.18s ease;
+    }
+    .input:focus, input:focus{
+      border-color:#f2a6bc;
+      box-shadow:0 0 0 4px rgba(239,75,122,.10);
+    }
+
+    .btn{
+      appearance:none;
+      border:1px solid transparent;
+      border-radius:16px;
+      min-height:48px;
+      padding:12px 18px;
+      font-weight:900;
+      font-size:16px;
+      letter-spacing:.02em;
+      line-height:1;
+      cursor:pointer;
+      transition: 
+        transform .12s ease,
+        box-shadow .18s ease,
+        filter .18s ease,
+        background .18s ease,
+        border-color .18s ease,
+        opacity .18s ease;
+      white-space:nowrap;
+      position:relative;
+      -webkit-tap-highlight-color:transparent;
+      will-change:transform;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      text-align:center;
+      gap:8px;
+      width:auto;
+    }
+
+    .btn::after{
+      content:"";
+      position:absolute;
+      inset:0;
+      border-radius:inherit;
+      background:linear-gradient(180deg, rgba(255,255,255,.28), rgba(255,255,255,0));
+      pointer-events:none;
+      opacity:.9;
+    }
+
+    .btn:hover{
+      transform:translateY(-2px) scale(1.01);
+      filter:saturate(1.03);
+    }
+
+    .btn:active,
+    .btn.is-pressing{
+      transform:translateY(2px) scale(.985);
+      filter:brightness(.97);
+    }
+
+    .btn-primary{
+      color:#fff;
+      background:linear-gradient(135deg, #ef4b7a 0%, #ff8f62 100%);
+      box-shadow:0 10px 22px rgba(239,75,122,.18), 0 3px 0 rgba(201,42,91,.95);
+    }
+
+    .btn-secondary{
+      color:var(--text);
+      background:linear-gradient(180deg, #fff 0%, #fff7fa 100%);
+      border-color:#f6c9d7;
+      box-shadow:0 8px 18px rgba(15,23,42,.06), 0 3px 0 rgba(233,188,206,.9);
+    }
+
+    .btn-danger-soft{
+      color:#9f1239;
+      background:linear-gradient(180deg, #fff5f7 0%, #ffe7ee 100%);
+      border-color:#f9c3d3;
+      box-shadow:0 8px 18px rgba(225,29,72,.10), 0 3px 0 rgba(233,160,183,.95);
+    }
+
+    .btn:disabled{
+      opacity:.7;
+      cursor:not-allowed;
+      transform:none;
+      box-shadow:none;
+    }
+
+    .btn.small{
+      min-height:auto;
+      padding:8px 12px;
+      font-size:13px;
+      border-radius:12px;
+    }
+
+    .btn-spinner{
+      width:16px;
+      height:16px;
+      border-radius:50%;
+      border:2px solid rgba(255,255,255,.35);
+      border-top-color:#fff;
+      animation:spin .7s linear infinite;
+      display:none;
+      flex-shrink:0;
+    }
+
+    .btn.loading .btn-spinner{
+      display:inline-block;
+    }
+
+    .btn.loading{
+      pointer-events:none;
+    }
+
+    @keyframes spin{
+      to{ transform:rotate(360deg); }
+    }
+
+    #logoutBtn{
+      min-width:96px;
+      justify-content:center;
+      text-align:center;
+      padding-left:20px;
+      padding-right:20px;
+      display:none;
+    }
+
+    .input-eye-wrap,
+    .password-wrap{
+      position:relative;
+      width:100%;
+    }
+
+    .input-with-eye,
+    .modal-input.with-eye{
+      padding-right:56px;
+    }
+
+    .login-password-toggle,
+    .password-toggle{
+      position:absolute;
+      top:50%;
+      right:10px;
+      transform:translateY(-50%);
+      width:36px;
+      height:36px;
+      padding:0;
+      border:none;
+      background:transparent;
+      box-shadow:none;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      z-index:2;
+      border-radius:16px;
+    }
+
+    .login-password-toggle img,
+    .password-toggle img{
+      width:22px;
+      height:22px;
+      display:block;
+    }
+
+    .login-password-toggle:hover,
+    .password-toggle:hover{
+      transform:translateY(-50%) scale(1.05);
+    }
+
+    .login-password-toggle:active,
+    .password-toggle:active{
+      transform:translateY(-50%) scale(.95);
+    }
+
+    .hero{
+      display:grid;
+      grid-template-columns:1.25fr .95fr;
+      gap:18px;
+      position:relative;
+      z-index:1;
+    }
+
+    .score-card{
+      display:grid;
+      gap:14px;
+    }
+
+    .score-number{
+      font-size:42px;
+      font-weight:900;
+      line-height:1.08;
+      letter-spacing:.02em;
+      color:var(--primary-dark);
+      min-height:52px;
+      display:flex;
+      align-items:center;
+      flex-wrap:wrap;
+      gap:10px;
+    }
+
+    .score-sub{
+      color:#5b7295;
+      font-size:14px;
+      font-weight:800;
+      line-height:1.6;
+    }
+
+    .pill-wrap{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+    }
+
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      padding:6px 12px;
+      border-radius:999px;
+      background:#eef8ff;
+      border:1px solid #cbe6ff;
+      color:#0f3b66;
+      font-size:12px;
+      font-weight:900;
+      line-height:1.5;
+    }
+
+    .tier-row{
+      display:grid;
+      grid-template-columns:repeat(3, minmax(0, 1fr));
+      gap:14px;
+      margin-top:16px;
+      align-items:stretch;
+    }
+
+    .tier-card{
+      position:relative;
+      overflow:hidden;
+      display:flex;
+      flex-direction:column;
+      justify-content:space-between;
+      min-height:220px;
+      padding:22px 18px;
+      border-radius:20px;
+      border:1px solid var(--border);
+      background:linear-gradient(180deg, #fff 0%, #fcfdff 100%);
+      transition:.18s ease;
+    }
+
+    .tier-card:nth-child(1){ background:linear-gradient(180deg, #fff8fb 0%, #fff 100%); }
+    .tier-card:nth-child(2){ background:linear-gradient(180deg, #fffaf1 0%, #fff 100%); }
+    .tier-card:nth-child(3){ background:linear-gradient(180deg, #f5fbff 0%, #fff 100%); }
+
+    .tier-top.compact{
+      display:flex;
+      flex-direction:column;
+      align-items:flex-start;
+      gap:14px;
+    }
+
+    .tier-score-line{
+      display:flex;
+      align-items:baseline;
+      gap:6px;
+      line-height:1;
+    }
+
+    .tier-score-num{
+      font-size:38px;
+      font-weight:900;
+      color:#0f172a;
+      letter-spacing:.01em;
+    }
+
+    .tier-score-unit{
+      font-size:18px;
+      font-weight:900;
+      color:#0f172a;
+    }
+
+    .tier-label.compact-label{
+      font-size:15px;
+      line-height:1.8;
+      font-weight:800;
+      color:#5f7696;
+      word-break:keep-all;
+    }
+
+    .tier-stamp{
+      align-self:center;
+      min-width:110px;
+      min-height:48px;
+      padding:10px 18px;
+      border-radius:999px;
+      font-size:15px;
+      font-weight:1000;
+      letter-spacing:.02em;
+      line-height:1.45;
+      border:none;
+      text-align:center;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      transition:transform .12s ease, box-shadow .18s ease, filter .18s ease, opacity .18s ease;
+      position:relative;
+      -webkit-tap-highlight-color:transparent;
+      will-change:transform;
+      white-space:normal;
+    }
+
+    .tier-stamp::after{
+      content:"";
+      position:absolute;
+      inset:0;
+      border-radius:inherit;
+      background:linear-gradient(180deg, rgba(255,255,255,.24), rgba(255,255,255,0));
+      pointer-events:none;
+    }
+
+    .tier-stamp.can{
+      background:linear-gradient(135deg, #16a34a, #22c55e);
+      color:#fff;
+      box-shadow:0 8px 18px rgba(34,197,94,.18), 0 3px 0 rgba(21,128,61,.95);
+    }
+
+    .tier-stamp.lock{
+      background:linear-gradient(180deg, #dbe3f3 0%, #bcc9e8 100%);
+      color:#475569;
+      cursor:not-allowed;
+    }
+
+    .tier-stamp.redeemed{
+      display:none;
+    }
+
+    .tier-card.redeemed{
+      border-color:#8fd0c1 !important;
+      background: 
+        radial-gradient(120px 70px at 20% 20%, rgba(34,197,94,.10), transparent 70%),
+        linear-gradient(180deg,#f3fffb 0%,#ffffff 100%);
+      box-shadow:0 14px 30px rgba(34,197,94,.10), 0 8px 18px rgba(15,23,42,.06);
+    }
+
+    .tier-card.redeemed::after{
+      background-blend-mode:multiply;
+      content:"獎勵已完成兌換\A" var(--redeem-date);
+      white-space:pre;
+      position:absolute;
+      right:-18px;
+      top:18px;
+      z-index:3;
+      padding:12px 20px 10px;
+      border-radius:14px;
+      border:4px solid rgba(160, 0, 20, 0.95);
+      color:rgba(190, 10, 28, 0.95);
+      background: 
+        radial-gradient(circle at 20% 30%, rgba(180,0,20,.18), transparent 30%),
+        radial-gradient(circle at 80% 60%, rgba(180,0,20,.12), transparent 28%),
+        radial-gradient(circle at 50% 50%, rgba(255,255,255,.85), rgba(255,255,255,.6));
+      font-size:15px;
+      font-weight:1000;
+      letter-spacing:.08em;
+      line-height:1.35;
+      text-align:center;
+      transform:rotate(12deg);
+      filter:contrast(1.05) saturate(1.1);
+      box-shadow: 
+        0 0 0 1px rgba(120,0,0,.25) inset,
+        0 0 6px rgba(185, 10, 30, .15),
+        0 0 16px rgba(185, 10, 30, .12);
+      text-shadow: 
+        0 0 1px rgba(120,0,0,.6),
+        0.5px 0.5px 0 rgba(220,50,50,.25);
+    }
+
+    .tier-card.redeemed::before{
+      content:"";
+      position:absolute;
+      right:-6px;
+      top:20px;
+      width:190px;
+      height:82px;
+      z-index:2;
+      pointer-events:none;
+      transform:rotate(12deg);
+      background: 
+        radial-gradient(circle at 18% 40%, rgba(170,0,20,.18), transparent 20%),
+        radial-gradient(circle at 36% 68%, rgba(170,0,20,.12), transparent 18%),
+        radial-gradient(circle at 64% 28%, rgba(170,0,20,.15), transparent 20%),
+        radial-gradient(circle at 82% 60%, rgba(170,0,20,.11), transparent 18%),
+        radial-gradient(ellipse at center, rgba(170,0,20,.08), transparent 68%);
+      filter:blur(2.2px);
+      opacity:.9;
+    }
+
+    .divider{
+      height:1px;
+      background:linear-gradient(90deg, rgba(239,75,122,.12), rgba(122,215,255,.18), rgba(239,75,122,.12));
+      margin:18px 0;
+      border:0;
+    }
+
+    .hint-box{
+      border-radius:16px;
+      border:1px dashed #f2bfd0;
+      background:linear-gradient(180deg, #fff7fa 0%, #fff 100%);
+      padding:14px 16px;
+      color:#7a3550;
+      font-size:14px;
+      font-weight:700;
+      line-height:1.8;
+    }
+
+    .msg{
+      margin-top:12px;
+      font-size:14px;
+      font-weight:800;
+      line-height:1.7;
+    }
+
+    .ok{ color:#16a34a; }
+    .err{ color:#dc2626; }
+    .muted{ color:var(--muted); }
+
+    .query-loading{
+      display:inline-flex;
+      align-items:center;
+      gap:12px;
+      font-size:20px;
+      font-weight:900;
+      color:var(--primary-dark);
+      letter-spacing:.02em;
+    }
+
+    .query-loading.small{
+      display:inline-flex;
+      align-items:center;
+      gap:4px;
+    }
+
+    .query-gif{
+      width:44px;
+      height:44px;
+      object-fit:contain;
+      flex-shrink:0;
+    }
+
+    .query-gif.small{
+      animation:eyeMove 0.9s ease-in-out infinite;
+    }
+
+    .query-gif.small:nth-child(2){
+      animation:eyeMove 1.2s ease-in-out infinite;
+      animation-delay:0.2s;
+    }
+
+    @keyframes eyeMove{
+      0%{ transform:translateY(0px); }
+      50%{ transform:translateY(-4px); }
+      100%{ transform:translateY(0px); }
+    }
+
+    .panel-stack{
+      display:flex;
+      flex-direction:column;
+      gap:28px;
+    }
+
+    .login-panel{
+      background:linear-gradient(180deg, #fffdfd 0%, #fff8fb 100%);
+      border:1px solid #f3d7df;
+      box-shadow:0 8px 20px rgba(239,75,122,.06);
+    }
+
+    .maintenance-panel{
+      background:linear-gradient(180deg, #fffdf8 0%, #fffaf0 100%);
+      border:1px solid #f4dfb8;
+      box-shadow:0 10px 24px rgba(245,158,11,.08);
+    }
+
+    .maintenance-panel .panel-title{
+      color:#b45309;
+    }
+
+    .maintenance-collapse-header{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      cursor:pointer;
+      padding:2px 0 10px;
+    }
+    .maintenance-collapse-trigger{
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+      padding:8px 12px;
+      border-radius:999px;
+      border:1px solid #f4dfb8;
+      background:linear-gradient(180deg, #fff8eb 0%, #fff 100%);
+      color:#9a6700;
+      font-size:13px;
+      font-weight:1000;
+      line-height:1;
+      box-shadow:0 6px 16px rgba(245,158,11,.10);
+      user-select:none;
+    }
+
+    .maintenance-collapse-trigger-text-open{
+      display:none;
+    }
+
+    .maintenance-panel.is-open .maintenance-collapse-trigger-text-open{
+      display:inline;
+    }
+
+    .maintenance-panel.is-open .maintenance-collapse-trigger-text-close{
+      display:none;
+    }
+
+    .maintenance-collapse-icon{
+      font-size:14px;
+      transition:transform .22s ease;
+    }
+
+    .maintenance-panel.is-open .maintenance-collapse-icon{
+      transform:rotate(180deg);
+    }
+
+    .maintenance-collapse-body{
+      display:none;
+      padding-top:4px;
+    }
+
+    .maintenance-panel.is-open .maintenance-collapse-body{
+      display:block;
+    }
+
+    .section-tabs{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-bottom:16px;
+    }
+
+    .section-tab-btn{
+      width:auto;
+      padding:10px 16px;
+      border-radius:14px;
+      border:1px solid var(--border);
+      background:#fff;
+      color:var(--text);
+      font-weight:900;
+      box-shadow:none;
+      min-height:46px;
+    }
+
+    .section-tab-btn.active{
+      background:linear-gradient(135deg, #ef4b7a 0%, #ff8f62 100%);
+      color:#fff;
+      border-color:transparent;
+      box-shadow:0 10px 22px rgba(239,75,122,.18);
+    }
+
+    .section-panel{
+      display:none;
+    }
+
+    .section-panel.active{
+      display:block;
+    }
+
+    .history-shell{
+      margin-top:0;
+    }
+
+    .history-check-grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fill,minmax(240px,1fr));
+      gap:8px 12px;
+    }
+
+    .history-check-item{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      background:#fff;
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:10px 12px;
+      font-size:14px;
+      font-weight:800;
+      color:var(--text);
+      line-height:1.5;
+    }
+
+    .history-check-item input{
+      width:auto;
+      margin:0;
+    }
+
+    .history-stats{
+      display:grid;
+      grid-template-columns:repeat(5,minmax(0,1fr));
+      gap:12px;
+      margin:16px 0;
+    }
+
+    .history-stat-card{
+      background:linear-gradient(180deg,#fff 0%,#fcfdff 100%);
+      border:1px solid var(--border);
+      border-radius:18px;
+      padding:14px 16px;
+      box-shadow:var(--shadow-sm);
+    }
+
+    .history-stat-label{
+      font-size:12px;
+      font-weight:900;
+      color:var(--muted);
+      margin-bottom:6px;
+      line-height:1.4;
+    }
+
+    .history-stat-value{
+      font-size:26px;
+      font-weight:900;
+      color:var(--primary-dark);
+      line-height:1.2;
+    }
+
+    .history-record-card{
+      position:relative;
+      background:#fff;
+      border:1px solid var(--border);
+      border-radius:16px;
+      padding:18px 20px;
+      transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+    }
+
+    .history-record-card:hover{
+      transform:translateY(-2px);
+      box-shadow:0 14px 26px rgba(0,0,0,.10);
+      border-color:rgba(79,70,229,.25);
+    }
+
+    .history-record-title{
+      font-size:17px;
+      font-weight:1000;
+      color:#162033;
+      margin-bottom:12px;
+      line-height:1.5;
+      word-break:break-word;
+    }
+
+    .history-record-grid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:14px 24px;
+    }
+
+    .history-record-col{
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+    }
+
+    .history-record-row{
+      display:flex;
+      gap:8px;
+      font-size:13px;
+      line-height:1.6;
+    }
+
+    .history-record-label{
+      min-width:82px;
+      text-align:right;
+      color:var(--muted);
+      font-weight:800;
+    }
+
+    .history-record-value{
+      color:var(--text);
+      word-break:break-word;
+      font-weight:700;
+    }
+
+    .status-pill{
+      display:inline-block;
+      padding:3px 10px;
+      border-radius:999px;
+      font-size:12px;
+      font-weight:900;
+    }
+
+    .status-pill.approved{
+      color:#065f46;
+      background:#ecfdf5;
+      border:1px solid #a7f3d0;
+    }
+
+    .status-pill.returned{
+      color:#7f1d1d;
+      background:#fef2f2;
+      border:1px solid #fecaca;
+    }
+
+    .status-pill.pending{
+      color:#92400e;
+      background:#fef3c7;
+      border:1px solid #fde68a;
+    }
+
+    #toast{
+      position:fixed;
+      bottom:24px;
+      left:50%;
+      transform:translateX(-50%) translateY(20px);
+      min-width:240px;
+      max-width:calc(100vw - 40px);
+      background:#111827;
+      color:#fff;
+      padding:14px 20px;
+      border-radius:16px;
+      font-size:14px;
+      font-weight:800;
+      line-height:1.6;
+      box-shadow:0 10px 30px rgba(0,0,0,.25);
+      opacity:0;
+      pointer-events:none;
+      transition:all .3s ease;
+      z-index:9999;
+      text-align:center;
+    }
+
+    #idleModal,
+    #appModal{
+      position:fixed;
+      inset:0;
+      z-index:10000;
+      display:none;
+    }
+
+    .idle-overlay,
+    .modal-overlay{
+      position:absolute;
+      inset:0;
+      background:rgba(15, 23, 42, 0.45);
+      backdrop-filter:blur(3px);
+    }
+
+    .idle-dialog,
+    .modal-dialog{
+      position:absolute;
+      left:50%;
+      background:#fff;
+      border-radius:22px;
+      padding:24px;
+      box-shadow:0 20px 50px rgba(0,0,0,.22);
+      border:1px solid #f2bfd0;
+      text-align:center;
+      width:min(92vw, 430px);
+    }
+
+    .idle-dialog{
+      top:50%;
+      transform:translate(-50%, -50%);
+    }
+
+    .modal-dialog.center{
+      top:50%;
+      transform:translate(-50%, -50%) scale(.96);
+      animation:modalPop .22s ease forwards;
+    }
+
+    .modal-dialog.bottom{
+      bottom:22px;
+      transform:translateX(-50%) translateY(16px);
+      animation:modalBottomUp .24s ease forwards;
+    }
+
+    @keyframes modalPop{
+      from{ opacity:0; transform:translate(-50%, -50%) scale(.94); }
+      to{ opacity:1; transform:translate(-50%, -50%) scale(1); }
+    }
+
+    @keyframes modalBottomUp{
+      from{ opacity:0; transform:translateX(-50%) translateY(20px); }
+      to{ opacity:1; transform:translateX(-50%) translateY(0); }
+    }
+
+    .idle-title,
+    .modal-title{
+      font-size:22px;
+      font-weight:900;
+      color:var(--primary-dark);
+      margin-bottom:10px;
+      line-height:1.4;
+      letter-spacing:.03em;
+    }
+
+    .idle-text,
+    .modal-text{
+      font-size:15px;
+      color:var(--text);
+      line-height:1.9;
+      margin-bottom:18px;
+      text-align:center;
+      word-break:break-word;
+    }
+
+    #idleCountdown{
+      font-size:24px;
+      font-weight:900;
+      color:var(--danger);
+    }
+
+    .idle-actions,
+    .modal-actions{
+      display:flex;
+      justify-content:center;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+
+    .modal-input{
+      width:100%;
+      height:52px;
+      padding:13px 56px 13px 14px;
+      border-radius:14px;
+      border:2px solid #f3c4d2;
+      background:#fff;
+      color:var(--text);
+      font-size:15px;
+      outline:none;
+      transition:.18s ease;
+      line-height:1.5;
+      margin-bottom:0;
+    }
+
+    .modal-input:focus{
+      border-color:#ef4b7a;
+      box-shadow:0 0 0 4px rgba(239,75,122,.12);
+    }
+
+    .site-footer{
+      position:relative;
+      text-align:center;
+      padding:16px 12px;
+      margin-top:auto;
+      width:100%;
+      background:rgba(255, 255, 255, 0.6);
+      backdrop-filter:blur(10px);
+      -webkit-backdrop-filter:blur(10px);
+      border-top:1px solid rgba(0, 0, 0, 0.05);
+    }
+
+    .site-footer::before{
+      content:"";
+      position:absolute;
+      inset:0;
+      background: linear-gradient(
+        to right,
+        rgba(255, 182, 193, 0.1),
+        rgba(173, 216, 230, 0.1)
+      );
+      pointer-events:none;
+    }
+
+    .footer-copyright{
+      position:relative;
+      font-size:12px;
+      color:rgba(0, 0, 0, 0.55);
+      letter-spacing:0.5px;
+      line-height:1.8;
+    }
+
+    .maintenance-col .row,
+    .maintenance-col .row.single{
+      grid-template-columns:130px minmax(0,1fr);
+    }
+    
+    @media (max-width: 1100px){
+      .maintenance-two-col{ grid-template-columns:1fr; }
+      .maintenance-card-teacher .row,
+      .maintenance-card-teacher .row.single,
+      .maintenance-card-student .row,
+      .maintenance-card-student .row.single{
+        grid-template-columns:130px minmax(0,1fr);
+      }
+      .maintenance-card-teacher .label{
+        text-align:left;
+        padding-right:0;
+      }
+    }
+
+    @media (max-width: 900px){
+      .maintenance-headline{
+        align-items:flex-start;
+        flex-direction:column;
+      }
+      .toggle-label-text{ white-space:normal; }
+      .row.single{ grid-template-columns:1fr; }
+      .row.grid-2{ grid-template-columns:1fr; }
+    }
+
+
+    @media (max-width: 640px){
+      .history-record-grid{
+        grid-template-columns:1fr;
+      }
+
+      .history-stat-value{
+        font-size:22px;
+      }
+    }
+
+.maintenance-col{
+  min-width:0;
+  background:linear-gradient(180deg, #fffdfa 0%, #fff8ef 100%);
+  border:1px solid #f0d9ac;
+  border-radius:22px;
+  padding:18px 18px 16px;
+  box-shadow: 
+    0 10px 24px rgba(180,120,40,.06),
+    inset 0 1px 0 rgba(255,255,255,.75);
+  position:relative;
+}
+
+/* 每張卡片上方做一條淡色區隔 */
+.maintenance-col::before{
+  content:"";
+  position:absolute;
+  top:0;
+  left:0;
+  right:0;
+  height:58px;
+  border-radius:22px 22px 0 0;
+  background:linear-gradient(180deg, rgba(255,248,235,.95) 0%, rgba(255,248,235,0) 100%);
+  pointer-events:none;
+}
+
+.maintenance-col > *{
+  position:relative;
+  z-index:1;
+}
+
+/* 左右欄各自 label 對齊 */
+.maintenance-col:first-child .row,
+.maintenance-col:first-child .row.single{
+  grid-template-columns:130px minmax(0,1fr);
+}
+
+.maintenance-col:last-child .row,
+.maintenance-col:last-child .row.single{
+  grid-template-columns:150px minmax(0,1fr);
+}
+
+.maintenance-col:last-child .label{
+  text-align:right;
+  padding-right:10px;
+}
+  
+/* ===== 最終修正版：只覆蓋維護控制台，不動其他功能 ===== */
+.maintenance-two-col{
+  display:grid !important;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr) !important;
+  gap:24px !important;
+  align-items:start !important;
+}
+
+.maintenance-col{
+  min-width:0;
+}
+
+.maintenance-card{
+  position:relative;
+  background:linear-gradient(180deg, #fffdfa 0%, #fff8ef 100%) !important;
+  border:1px solid #f0d9ac !important;
+  border-radius:24px !important;
+  padding:18px 18px 16px !important;
+  box-shadow: 
+    0 12px 28px rgba(180,120,40,.07),
+    inset 0 1px 0 rgba(255,255,255,.82) !important;
+  overflow:hidden;
+}
+
+.maintenance-card::before{
+  content:"";
+  position:absolute;
+  inset:0 0 auto 0;
+  height:62px;
+  background:linear-gradient(180deg, rgba(255,248,235,.95) 0%, rgba(255,248,235,0) 100%);
+  pointer-events:none;
+}
+
+.maintenance-card > *{
+  position:relative;
+  z-index:1;
+}
+
+.maintenance-headline{
+  display:flex !important;
+  align-items:flex-start !important;
+  justify-content:space-between !important;
+  gap:16px !important;
+  margin-bottom:14px !important;
+  padding-bottom:12px !important;
+  border-bottom:1px dashed #efd6a2 !important;
+  flex-wrap:wrap !important;
+  flex-direction:row !important;
+}
+
+.maintenance-side-title{
+  margin-bottom:0 !important;
+  font-size:15px !important;
+  font-weight:1000 !important;
+  color:#b45309 !important;
+  letter-spacing:.04em !important;
+}
+
+.maintenance-row{
+  margin:14px 0 !important;
+}
+
+.maintenance-sub-label{
+  margin-bottom:6px !important;
+  font-size:14px !important;
+  font-weight:1000 !important;
+  color:var(--text) !important;
+}
+
+.maintenance-card-student .row,
+.maintenance-card-student .row.single{
+  grid-template-columns:130px minmax(0,1fr) !important;
+}
+
+.maintenance-card-teacher .row,
+.maintenance-card-teacher .row.single{
+  grid-template-columns:150px minmax(0,1fr) !important;
+}
+
+.maintenance-card-teacher .label{
+  text-align:right !important;
+  padding-right:10px !important;
+}
+
+.maintenance-col .row.grid-2,
+.maintenance-time-grid{
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr) !important;
+  gap:16px !important;
+}
+
+.maintenance-col .input,
+.maintenance-col input,
+.maintenance-col textarea,
+.maintenance-col select{
+  width:100% !important;
+  min-width:0 !important;
+}
+
+#studentMaintenanceStatusText,
+#teacherMaintenanceStatusText{
+  width:100% !important;
+  min-width:0 !important;
+  box-sizing:border-box !important;
+  background:linear-gradient(180deg, #fffaf0 0%, #fff 100%) !important;
+  border:1px dashed #f2c879 !important;
+  color:#9a6700 !important;
+  border-radius:16px !important;
+  padding:14px 16px !important;
+  font-weight:800 !important;
+  min-height:56px;
+  display:flex;
+  align-items:center;
+}
+
+/* 機械開關最終版 */
+.toggle-input-real{
+  position:absolute !important;
+  opacity:0 !important;
+  pointer-events:none !important;
+}
+
+.maintenance-toggle{
+  --knob-size: 1.02em;
+  --rod-width: 0.22em;
+  --rod-height: 1.18em;
+  --base-width: 2.2em;
+  --base-height: 0.72em;
+  --pivot-drop: -2.2em;
+  position:relative !important;
+  display:inline-flex !important;
+  align-items:center !important;
+  gap:12px !important;
+  cursor:pointer !important;
+  font-weight:800 !important;
+  min-width:0 !important;
+  user-select:none;
+}
+
+.toggle-label-text{
+  font-size:15px !important;
+  line-height:1.5 !important;
+  color:var(--text) !important;
+  white-space:nowrap !important;
+  font-weight:1000 !important;
+}
+
+.toggle-container{
+  position:relative !important;
+  width:3em !important;
+  min-width:3em !important;
+  height:2.1em !important;
+  flex:0 0 auto !important;
+  overflow:visible !important;
+}
+
+.toggle-base{
+  position:absolute !important;
+  left:50% !important;
+  bottom:0.34em !important;
+  transform:translateX(-50%) !important;
+  width:var(--base-width) !important;
+  height:var(--base-height) !important;
+  border-radius:999px !important;
+  background:linear-gradient(to bottom, #f4f4f4 0%, #dddddd 100%) !important;
+  box-shadow: 
+    inset 0 0.05em 0.08em rgba(255,255,255,.95),
+    inset 0 -0.05em 0.10em rgba(0,0,0,.06),
+    0 0.14em 0.20em rgba(0,0,0,.10) !important;
+  z-index:1 !important;
+}
+
+.toggle-base-inside{
+  position:absolute !important;
+  inset:0.08em !important;
+  border-radius:inherit !important;
+  background:linear-gradient(to bottom, #bcbcbc 0%, #8f8f8f 100%) !important;
+  box-shadow: 
+    inset 0 0.05em 0.08em rgba(255,255,255,.28),
+    inset 0 -0.05em 0.08em rgba(0,0,0,.14) !important;
+}
+
+.toggle-base-inside::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:inherit;
+  background:linear-gradient(to bottom, #76d85f 0%, #3f9e31 100%);
+  opacity:0;
+  transition:opacity .22s ease;
+}
+
+.toggle-handle-wrapper{
+  position:absolute !important;
+  left:50% !important;
+  bottom:calc(0.34em + (var(--base-height) / 2) - var(--pivot-drop)) !important;
+  width:0 !important;
+  height:0 !important;
+  transform:translateX(-50%) !important;
+  z-index:2 !important;
+  pointer-events:none !important;
+}
+
+.toggle-handle{
+  position:relative !important;
+  display:flex !important;
+  flex-direction:column !important;
+  align-items:center !important;
+  transform:rotate(-26deg) !important;
+  transform-origin:50% calc(100% - 0.01em) !important;
+  transition:transform .24s cubic-bezier(0.65, 1.35, 0.5, 1) !important;
+}
+
+.toggle-handle-knob{
+  position:relative !important;
+  z-index:3 !important;
+  width:var(--knob-size) !important;
+  height:var(--knob-size) !important;
+  border-radius:50% !important;
+  background: 
+    radial-gradient(circle at 34% 28%, rgba(255,255,255,.95) 0%, rgba(255,255,255,.45) 13%, transparent 18%),
+    radial-gradient(circle at 65% 35%, #ff6a6a 0%, #e12f2f 38%, #b90f0f 68%, #8f0909 100%) !important;
+  box-shadow: 
+    inset -0.08em -0.12em 0.16em rgba(0,0,0,.18),
+    inset 0.08em 0.08em 0.12em rgba(255,255,255,.22),
+    0 0.05em 0.08em rgba(0,0,0,.14) !important;
+  transition: 
+    transform .24s cubic-bezier(0.65, 1.35, 0.5, 1),
+    background .2s ease !important;
+}
+
+.toggle-handle-bar-wrapper{
+  position:relative !important;
+  width:var(--rod-width) !important;
+  height:var(--rod-height) !important;
+  margin-top:-0.04em !important;
+}
+
+.toggle-handle-bar{
+  position:absolute !important;
+  top:0 !important;
+  left:0 !important;
+  width:100% !important;
+  height:100% !important;
+  border-radius:999px !important;
+  background: linear-gradient(
+    to right,
+    #5f5f5f 0%,
+    #b7b7b7 24%,
+    #f7f7f7 50%,
+    #b5b5b5 76%,
+    #666666 100%
+  ) !important;
+  box-shadow: 
+    inset 0 0.08em 0.10em rgba(255,255,255,.30),
+    inset 0 -0.08em 0.12em rgba(0,0,0,.15) !important;
+}
+
+.toggle-handle::after{
+  content:"";
+  position:absolute;
+  bottom:-0.04em;
+  left:50%;
+  transform:translateX(-50%);
+  width:0.34em;
+  height:0.18em;
+  border-radius:999px;
+  background:linear-gradient(to bottom, #8f8f8f, #6e6e6e);
+  box-shadow: 
+    inset 0 0.03em 0.04em rgba(255,255,255,.25),
+    0 0.02em 0.04em rgba(0,0,0,.10);
+  z-index:0;
+}
+
+.toggle-input-real:checked ~ .toggle-container .toggle-handle{
+  transform:rotate(26deg) !important;
+}
+.toggle-input-real:checked ~ .toggle-container .toggle-handle-knob{
+  transform:rotate(-90deg) !important;
+  background: 
+    radial-gradient(circle at 34% 28%, rgba(255,255,255,.95) 0%, rgba(255,255,255,.45) 13%, transparent 18%),
+    radial-gradient(circle at 65% 35%, #b8ff71 0%, #6fdb2d 38%, #42b312 68%, #2d8708 100%) !important;
+}
+
+.toggle-input-real:checked ~ .toggle-container .toggle-base-inside::after{
+  opacity:1 !important;
+}
+
+@media (hover:hover){
+  .maintenance-toggle:hover .toggle-handle-knob{
+    filter:brightness(1.03);
+  }
+}
+
+@media (max-width: 1100px){
+  .maintenance-two-col{
+    grid-template-columns:1fr !important;
+  }
+
+  .maintenance-card-teacher .row,
+  .maintenance-card-teacher .row.single,
+  .maintenance-card-student .row,
+  .maintenance-card-student .row.single{
+    grid-template-columns:130px minmax(0,1fr) !important;
+  }
+
+  .maintenance-card-teacher .label{
+    text-align:left !important;
+    padding-right:0 !important;
+  }
+}
+
+@media (max-width: 900px){
+  .maintenance-headline{
+    align-items:flex-start !important;
+    flex-direction:column !important;
+  }
+
+  .toggle-label-text{
+    white-space:normal !important;
+  }
+}
+
+</style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-badge">🎁</div>
+          <div class="brand-text">
+            <div class="brand-title">英語活動點數系統</div>
+            <div class="brand-sub">中心審核 / 兌換後台</div>
+          </div>
+        </div>
+
+        <button id="logoutBtn" class="btn btn-danger-soft" onclick="logoutCenter()">
+          <span>登出</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h2>中心兌換後台</h2>
+            <div class="section-desc">本頁僅供中心標記兌換門檻，不會扣除學生累積分數。</div>
+          </div>
+        </div>
+
+        <div id="loginBox" class="panel-box login-panel">
+          <div class="panel-title">登入中心後台</div>
+
+          <div class="row single">
+            <div class="label">帳號</div>
+            <input id="u" class="input" placeholder="請輸入帳號" autocomplete="username">
+          </div>
+
+          <div class="row single">
+            <div class="label">密碼</div>
+            <div class="input-eye-wrap">
+              <input id="p" class="input input-with-eye" type="password" placeholder="請輸入密碼" autocomplete="current-password">
+              <button id="toggleLoginPasswordBtn" class="login-password-toggle" type="button" aria-label="顯示密碼" onclick="toggleLoginPassword()">
+                <img src="https://i.ibb.co/CsJd77QY/12898417.png" alt="顯示密碼">
+              </button>
+            </div>
+          </div>
+
+          <div class="row single">
+            <div class="label"></div>
+            <button id="loginBtn" class="btn btn-primary" type="button" onclick="loginCenter()">
+              <span class="btn-spinner"></span>
+              <span class="btn-label">登入</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="panel" style="display:none;">
+          <div class="section-tabs">
+            <button type="button" class="section-tab-btn active" id="tabBtnRedeem" onclick="showSection('redeem')">兌換功能</button>
+            <button type="button" class="section-tab-btn" id="tabBtnHistory" onclick="showSection('history')">申請歷史紀錄</button>
+          </div>
+
+          <div id="redeemSection" class="section-panel active">
+            <div class="panel-stack">
+              <div class="panel-box maintenance-panel" id="maintenancePanel">
+                <div
+                  class="maintenance-collapse-header"
+                  onclick="toggleMaintenancePanel()"
+                  role="button"
+                  tabindex="0"
+                  aria-expanded="false"
+                  aria-controls="maintenancePanelBody"
+                  onkeydown="handleMaintenanceHeaderKeydown(event)"
+                >
+                  <div class="panel-title">維護控制台</div>
+                  <div class="maintenance-collapse-trigger">
+                    <span class="maintenance-collapse-trigger-text-close">點擊展開設定</span>
+                    <span class="maintenance-collapse-trigger-text-open">點擊收起設定</span>
+                    <span class="maintenance-collapse-icon" id="maintenanceCollapseIcon">▼</span>
+                  </div>
+                </div>
+
+                <div class="maintenance-collapse-body" id="maintenancePanelBody">
+                  <div class="maintenance-two-col">
+                    <div class="maintenance-col maintenance-card maintenance-card-student">
+                      <div class="maintenance-headline">
+                        <div class="panel-title maintenance-side-title">學生端維護</div>
+
+                        <label class="maintenance-toggle" aria-label="啟用學生端維護排程">
+                          <input
+                            type="checkbox"
+                            id="studentMaintenanceEnabled"
+                            class="toggle-input-real"
+                            onchange="saveSingleMaintenanceSetting('student')"
+                          >
+                          <span class="toggle-container" aria-hidden="true">
+                            <span class="toggle-handle-wrapper">
+                              <span class="toggle-handle">
+                                <span class="toggle-handle-knob"></span>
+                                <span class="toggle-handle-bar-wrapper">
+                                  <span class="toggle-handle-bar"></span>
+                                </span>
+                              </span>
+                            </span>
+                            <span class="toggle-base">
+                              <span class="toggle-base-inside"></span>
+                            </span>
+                          </span>
+                          <span class="toggle-label-text">啟用學生端維護排程</span>
+                        </label>
+                      </div>
+
+                      <div class="row single maintenance-row">
+                        <div class="label">提醒文字</div>
+                        <input
+                          id="studentMaintenanceMessage"
+                          class="input"
+                          placeholder="例如：學生系統維護中，造成不便敬請見諒。"
+                          onchange="saveSingleMaintenanceSetting('student')"
+                        >
+                      </div>
+
+                      <div class="row single maintenance-row">
+                        <div class="label">時間區間</div>
+                        <div class="row grid-2 maintenance-time-grid" style="margin:0;">
+                          <div>
+                            <div class="label maintenance-sub-label">開始時間</div>
+                            <input
+                              id="studentMaintenanceStart"
+                              class="input"
+                              type="datetime-local"
+                              step="1"
+                              onchange="saveSingleMaintenanceSetting('student')"
+                            >
+                          </div>
+                          <div>
+                            <div class="label maintenance-sub-label">結束時間</div>
+                            <input
+                              id="studentMaintenanceUntil"
+                              class="input"
+                              type="datetime-local"
+                              step="1"
+                              onchange="saveSingleMaintenanceSetting('student')"
+                            >
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="row single maintenance-row">
+                        <div class="label">目前狀態</div>
+                        <div class="hint-box" id="studentMaintenanceStatusText">未啟用</div>
+                      </div>
+                    </div>
+
+                    <div class="maintenance-col maintenance-card maintenance-card-teacher">
+                      <div class="maintenance-headline">
+                        <div class="panel-title maintenance-side-title">老師端維護</div>
+
+                        <label class="maintenance-toggle" aria-label="啟用老師端維護排程">
+                          <input
+                            type="checkbox"
+                            id="teacherMaintenanceEnabled"
+                            class="toggle-input-real"
+                            onchange="saveSingleMaintenanceSetting('teacher')"
+                          >
+                          <span class="toggle-container" aria-hidden="true">
+                            <span class="toggle-handle-wrapper">
+                              <span class="toggle-handle">
+                                <span class="toggle-handle-knob"></span>
+                                <span class="toggle-handle-bar-wrapper">
+                                  <span class="toggle-handle-bar"></span>
+                                </span>
+                              </span>
+                            </span>
+                            <span class="toggle-base">
+                              <span class="toggle-base-inside"></span>
+                            </span>
+                          </span>
+                          <span class="toggle-label-text">啟用老師端維護排程</span>
+                        </label>
+                      </div>
+
+                      <div class="row single maintenance-row">
+                        <div class="label">提醒文字</div>
+                        <input
+                          id="teacherMaintenanceMessage"
+                          class="input"
+                          placeholder="例如：老師審核後台維護中，造成不便敬請見諒。"
+                          onchange="saveSingleMaintenanceSetting('teacher')"
+                        >
+                      </div>
+
+                      <div class="row single maintenance-row">
+                        <div class="label">時間區間</div>
+                        <div class="row grid-2 maintenance-time-grid" style="margin:0;">
+                          <div>
+                            <div class="label maintenance-sub-label">開始時間</div>
+                            <input
+                              id="teacherMaintenanceStart"
+                              class="input"
+                              type="datetime-local"
+                              step="1"
+                              onchange="saveSingleMaintenanceSetting('teacher')"
+                            >
+                          </div>
+                          <div>
+                            <div class="label maintenance-sub-label">結束時間</div>
+                            <input
+                              id="teacherMaintenanceUntil"
+                              class="input"
+                              type="datetime-local"
+                              step="1"
+                              onchange="saveSingleMaintenanceSetting('teacher')"
+                            >
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="row single maintenance-row">
+                        <div class="label">目前狀態</div>
+                        <div class="hint-box" id="teacherMaintenanceStatusText">未啟用</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="hero">
+                <div class="panel-box">
+                  <div class="panel-title">學生查詢</div>
+
+                  <div class="row single">
+                    <div class="label">學生 Email</div>
+                    <input id="email" class="input" placeholder="student@must.edu.tw">
+                  </div>
+
+                  <div class="row">
+                    <div class="label">學號</div>
+                    <input id="studentNo" class="input" placeholder="S123456789">
+                    <button id="queryBtn" class="btn btn-secondary" onclick="queryScore()">查詢分數</button>
+                  </div>
+
+                  <hr class="divider">
+
+                  <div class="score-card">
+                    <div>
+                      <div class="score-sub">目前累積分數</div>
+                      <div id="score" class="score-number">—</div>
+                    </div>
+
+                    <div>
+                      <div class="score-sub" style="margin-bottom:8px;">已兌換門檻</div>
+                      <div id="redeemedTiers" class="pill-wrap muted">—</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="panel-box">
+                  <div class="panel-title">門檻標記</div>
+
+                  <div class="tier-row" id="tierRow">
+                    <div class="tier-card" id="tier-card-15" data-tier-score="15">
+                      <div class="tier-top compact">
+                        <div class="tier-score-line">
+                          <span class="tier-score-num">15</span>
+                          <span class="tier-score-unit">分</span>
+                        </div>
+                        <div class="tier-label compact-label">等值 500 元<br>禮品</div>
+                      </div>
+                      <button id="tier-btn-15" class="tier-stamp lock" disabled onclick="handleTierRedeem(15)">未達成</button>
+                    </div>
+
+                    <div class="tier-card" id="tier-card-25" data-tier-score="25">
+                      <div class="tier-top compact">
+                        <div class="tier-score-line">
+                          <span class="tier-score-num">25</span>
+                          <span class="tier-score-unit">分</span>
+                        </div>
+                        <div class="tier-label compact-label">等值 1,000 元禮品</div>
+                      </div>
+                      <button id="tier-btn-25" class="tier-stamp lock" disabled onclick="handleTierRedeem(25)">未達成</button>
+                    </div>
+
+                    <div class="tier-card" id="tier-card-35" data-tier-score="35">
+                      <div class="tier-top compact">
+                        <div class="tier-score-line">
+                          <span class="tier-score-num">35</span>
+                          <span class="tier-score-unit">分</span>
+                        </div>
+                        <div class="tier-label compact-label">等值 3,000 元禮品</div>
+                      </div>
+                      <button id="tier-btn-35" class="tier-stamp lock" disabled onclick="handleTierRedeem(35)">未達成</button>
+                    </div>
+                  </div>
+
+                  <hr class="divider">
+
+                  <div class="hint-box">
+                    可兌換門檻：15 → 500 元、25 → 1000 元、35 → 3000 元。<br>
+                    兌換後 <b>不扣分</b>，只做已兌換標記。
+                  </div>
+
+                  <div id="msg" class="msg muted"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="historySection" class="section-panel">
+            <div class="panel-box history-shell">
+              <div class="section-head">
+                <div>
+                  <h2>申請歷史紀錄</h2>
+                  <div class="section-desc">可依院別、系院、活動、日期區間查詢，並直接匯出 Excel / PDF。</div>
+                </div>
+                <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-secondary" onclick="resetHistoryFilters()">清除條件</button>
+                  <button type="button" class="btn btn-primary" onclick="searchSubmissionHistory()">查詢紀錄</button>
+                </div>
+              </div>
+
+              <div class="panel-box" style="margin-bottom:16px;">
+                <div class="panel-title">查詢條件</div>
+
+                <div class="row single">
+                  <div class="label">上傳日期</div>
+                  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+                    <input type="date" id="historyStartDate" class="input" style="max-width:220px;">
+                    <span>～</span>
+                    <input type="date" id="historyEndDate" class="input" style="max-width:220px;">
+                  </div>
+                </div>
+
+                <div class="row single">
+                  <div class="label">院別</div>
+                  <div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                      <button type="button" class="btn btn-secondary small" onclick="toggleAllHistoryChecks('historyCollegeBox', true); syncDeptOptionsByCollege(true);">全選</button>
+                      <button type="button" class="btn btn-secondary small" onclick="toggleAllHistoryChecks('historyCollegeBox', false); syncDeptOptionsByCollege(false);">全部取消</button>
+                    </div>
+                    <div id="historyCollegeBox" class="history-check-grid"></div>
+                  </div>
+                </div>
+
+                <div class="row single">
+                  <div class="label">系院</div>
+                  <div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                      <button type="button" class="btn btn-secondary small" onclick="toggleAllHistoryChecks('historyDeptBox', true)">全選</button>
+                      <button type="button" class="btn btn-secondary small" onclick="toggleAllHistoryChecks('historyDeptBox', false)">全部取消</button>
+                    </div>
+                    <div id="historyDeptBox" class="history-check-grid"></div>
+                  </div>
+                </div>
+
+                <div class="row single">
+                  <div class="label">活動類別</div>
+                  <div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                      <button type="button" class="btn btn-secondary small" onclick="toggleAllHistoryChecks('historyActivityBox', true)">全選</button>
+                      <button type="button" class="btn btn-secondary small" onclick="toggleAllHistoryChecks('historyActivityBox', false)">全部取消</button>
+                    </div>
+                    <div id="historyActivityBox" class="history-check-grid"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="history-stats" id="historyStats">
+                <div class="history-stat-card">
+                  <div class="history-stat-label">總筆數</div>
+                  <div class="history-stat-value" id="statTotalCount">0</div>
+                </div>
+                <div class="history-stat-card">
+                  <div class="history-stat-label">通過</div>
+                  <div class="history-stat-value" id="statApprovedCount">0</div>
+                </div>
+                <div class="history-stat-card">
+                  <div class="history-stat-label">不通過</div>
+                  <div class="history-stat-value" id="statReturnedCount">0</div>
+                </div>
+                <div class="history-stat-card">
+                  <div class="history-stat-label">待審核</div>
+                  <div class="history-stat-value" id="statPendingCount">0</div>
+                </div>
+              </div>
+
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:16px 0;">
+                <div id="historyInfo" class="section-desc">尚未查詢</div>
+                <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-secondary" onclick="exportHistoryExcel()">匯出 Excel</button>
+                  <button type="button" class="btn btn-secondary" onclick="exportHistoryPDF()">匯出 PDF</button>
+                </div>
+              </div>
+
+              <div id="historyList">
+                <div class="section-desc">請先設定條件後查詢。</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="toast"></div>
+
+      <div id="idleModal">
+        <div class="idle-overlay"></div>
+        <div class="idle-dialog">
+          <div class="idle-title">請問您還要繼續使用嗎？</div>
+          <div class="idle-text">
+            系統將於 <span id="idleCountdown">30</span> 秒後自動登出。
+          </div>
+          <div class="idle-actions">
+            <button class="btn btn-secondary" onclick="continueSession()">繼續使用</button>
+            <button class="btn btn-primary" onclick="logoutCenter()">確定登出</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="appModal">
+        <div class="modal-overlay" onclick="closeAppModalByOverlay(event)"></div>
+        <div id="appModalDialog" class="modal-dialog center">
+          <div id="appModalTitle" class="modal-title">提示</div>
+          <div id="appModalText" class="modal-text"></div>
+          <div id="appModalInputWrap" class="password-wrap" style="display:none;">
+            <input id="appModalInput" class="modal-input with-eye" type="password" placeholder="請輸入">
+            <button type="button" id="togglePasswordBtn" class="password-toggle" aria-label="顯示密碼" onclick="toggleModalPassword()">
+              <img src="https://i.ibb.co/v49PYD3Z/1107807.png" alt="顯示密碼">
+            </button>
+          </div>
+          <div id="appModalError" class="err" style="display:none; margin:-4px 0 12px; font-weight:900; line-height:1.6;">
+            輸入錯誤，請重新輸入
+          </div>
+          <div id="appModalActions" class="modal-actions"></div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="site-footer">
+      <div class="footer-copyright">
+        © RITA All Rights Reserved. 僅供明新科大雙語中心使用，未經授權不得轉載
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const HISTORY_COLLEGES = [
+      "半導體學院",
+      "工程學院",
+      "管理學院",
+      "民生學院",
+      "人文與設計學院"
+    ];
+
+    const HISTORY_DEPTS = {
+      "半導體學院": [
+        "電機工程系(學士班、碩士班)",
+        "電子工程系(學士班、碩士班)",
+        "半導體工程與材料系(原應用材料科技系)(學士班、碩士班)",
+        "半導體與光電科技系(原光電工程系)(學士班、碩士班)",
+        "半導體科技博士學位學程"
+      ],
+      "工程學院": [
+        "機械工程系(學士班、精密機電工程碩士班)",
+        "土木工程與環境資源管理系(學士班、碩士班)",
+        "資訊工程系(學士班)",
+        "風力發電學士學位學程"
+      ],
+      "管理學院": [
+        "工業工程與管理系(學士班、碩士班)",
+        "資訊管理系(學士班、碩士班)",
+        "行銷與流通管理系(學士班)",
+        "企業管理系(學士班、管理碩士班)",
+        "財務金融系(學士班)"
+      ],
+      "民生學院": [
+        "旅館管理與廚藝創意系(學士班)",
+        "幼兒保育系(學士班、碩士班)",
+        "休閒事業管理系(學士班)",
+        "樂齡服務產業管理系(學士班、碩士班)"
+      ],
+      "人文與設計學院": [
+        "國際商務外語系(學士班)",
+        "運動事業管理系(學士班)",
+        "多媒體與遊戲發展系(學士班)",
+        "時尚造型與設計系(學士班)",
+        "化妝品應用學士學位學程"
+      ]
+    };
+
+    const HISTORY_ACTIVITIES = [
+      "校內自主學習(TEEMI、EASYTEST、圖書館活動)",
+      "校內(各院/系/中心)雙語競賽或活動",
+      "校內英語角落輔導",
+      "校內「雙語教育中心」舉辦之雙語競賽",
+      "校內擔任EMI課程TA",
+      "校內或校外英語講座",
+      "校外雙語競賽",
+      "英檢考試"
+    ];
+
+    let currentScore = null;
+    let currentRedeemed = {};
+    let isLoggedIn = false;
+    let idleTimer = null;
+    let countdownTimer = null;
+    let countdownSeconds = 30;
+    let isLoggingIn = false;
+    let currentModalResolver = null;
+    let redeemPasswordFailCount = 0;
+    let redeemLockUntil = 0;
+    let redeemLockTimer = null;
+    let historyPanelLoaded = false;
+
+    const REDEEM_MAX_FAIL = 3;
+    const REDEEM_LOCK_MS = 10 * 60 * 1000;
+    const IDLE_LIMIT = 15 * 60 * 1000;
+    const SESSION_KEY = "centerLoggedIn";
+
+    function getEl(id){ return document.getElementById(id); }
+
+    function cuteLoadingHTML() {
+      return `
+        <span class="query-loading">
+          <img src="https://i.ibb.co/Xf4P84CQ/oie-2020481389-JFlci-U.gif" alt="查詢中" class="query-gif">
+          <span>查詢中...</span>
+        </span>
+      `;
+    }
+
+    function cuteLoadingHTMLSmall() {
+      return '<span class="query-loading small">' +
+        '<img src="https://i.ibb.co/vx5xhRfb/oie-20205013-Numh1-Nb4.gif" alt="" class="query-gif small">' +
+        '<img src="https://i.ibb.co/vx5xhRfb/oie-20205013-Numh1-Nb4.gif" alt="" class="query-gif small">' +
+        '</span>';
+    }
+
+    function showToast(msg) {
+      const t = getEl("toast");
+      t.innerText = msg;
+      t.style.opacity = "1";
+      t.style.transform = "translateX(-50%) translateY(0)";
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => {
+        t.style.opacity = "0";
+        t.style.transform = "translateX(-50%) translateY(20px)";
+      }, 2000);
+    }
+
+    function escapeHtml(str){
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function setLoginButtonLoading(loading) {
+      const btn = getEl("loginBtn");
+      if (!btn) return;
+      btn.classList.toggle("loading", loading);
+      btn.disabled = loading;
+      btn.querySelector(".btn-label").textContent = loading ? "登入中" : "登入";
+    }
+
+    function showLoggedOutView() {
+      isLoggedIn = false;
+      getEl("loginBox").style.display = "block";
+      getEl("panel").style.display = "none";
+      getEl("logoutBtn").style.display = "none";
+    }
+
+    function showLoggedInView() {
+      isLoggedIn = true;
+      getEl("loginBox").style.display = "none";
+      getEl("panel").style.display = "block";
+      getEl("logoutBtn").style.display = "inline-flex";
+      setMaintenancePanelOpen(false);
+    }
+
+    function setMaintenancePanelOpen(isOpen) {
+      const panel = getEl("maintenancePanel");
+      const header = panel?.querySelector(".maintenance-collapse-header");
+      if (!panel || !header) return;
+      panel.classList.toggle("is-open", !!isOpen);
+      header.setAttribute("aria-expanded", isOpen ? "true" : "false");
+    }
+
+    function toggleMaintenancePanel() {
+      const panel = getEl("maintenancePanel");
+      if (!panel) return;
+      setMaintenancePanelOpen(!panel.classList.contains("is-open"));
+    }
+
+    function handleMaintenanceHeaderKeydown(event) {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        toggleMaintenancePanel();
+      }
+    }
+
+    function toggleLoginPassword() {
+      const input = getEl("p");
+      const btn = getEl("toggleLoginPasswordBtn");
+      if (!input || !btn) return;
+
+      const isHidden = input.type === "password";
+      input.type = isHidden ? "text" : "password";
+
+      if (isHidden) {
+        btn.innerHTML = '<img src="https://i.ibb.co/v49PYD3Z/1107807.png" alt="隱藏密碼">';
+        btn.setAttribute("aria-label", "隱藏密碼");
+      } else {
+        btn.innerHTML = '<img src="https://i.ibb.co/CsJd77QY/12898417.png" alt="顯示密碼">';
+        btn.setAttribute("aria-label", "顯示密碼");
+      }
+    }
+
+    function toSlashDateTime(value){
+      const v = String(value || "").trim();
+      if (!v) return "";
+      return v.slice(0, 16).replace("T", " ").replace(/-/g, "/");
+    }
+
+    function toInputDateTime(value){
+      const v = String(value || "").trim();
+      if (!v) return "";
+      return v.replace(/\//g, "-").replace(" ", "T");
+    }
+
+    function parseDateTime(value){
+      if (!value) return null;
+      const m = String(value).trim().match(/^(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})[ T](\d{1,2}):(\d{2})(?::(\d{2}))?$/);
+      if (!m) return null;
+      return new Date(Number(m[1]), Number(m[2])-1, Number(m[3]), Number(m[4]), Number(m[5]), Number(m[6] || 0), 0);
+    }
+
+    function getStatusText(enabled, start, until){
+      if (!enabled) return "未啟用";
+      const s = parseDateTime(start);
+      const u = parseDateTime(until);
+      if (!s || !u) return "時間格式錯誤";
+      if (u <= s) return "設定錯誤（結束時間需晚於開始時間）";
+      const now = new Date();
+      if (now < s) return "未開始";
+      if (now >= s && now < u) return "維護中";
+      return "已結束";
+    }
+
+    function refreshMaintenancePreview(){
+      const studentEnabled = !!getEl("studentMaintenanceEnabled")?.checked;
+      const studentStart = toSlashDateTime(getEl("studentMaintenanceStart")?.value || "");
+      const studentUntil = toSlashDateTime(getEl("studentMaintenanceUntil")?.value || "");
+      const teacherEnabled = !!getEl("teacherMaintenanceEnabled")?.checked;
+      const teacherStart = toSlashDateTime(getEl("teacherMaintenanceStart")?.value || "");
+      const teacherUntil = toSlashDateTime(getEl("teacherMaintenanceUntil")?.value || "");
+
+      getEl("studentMaintenanceStatusText").textContent = getStatusText(studentEnabled, studentStart, studentUntil);
+      getEl("teacherMaintenanceStatusText").textContent = getStatusText(teacherEnabled, teacherStart, teacherUntil);
+    }
+
+    function bindMaintenanceInputs(){
+      [
+        "studentMaintenanceEnabled","studentMaintenanceMessage","studentMaintenanceStart","studentMaintenanceUntil",
+        "teacherMaintenanceEnabled","teacherMaintenanceMessage","teacherMaintenanceStart","teacherMaintenanceUntil"
+      ].forEach(id => {
+        const el = getEl(id);
+        if (!el || el.dataset.boundMaintenance === "1") return;
+        el.addEventListener(el.type === "checkbox" ? "change" : "input", refreshMaintenancePreview);
+        el.dataset.boundMaintenance = "1";
+      });
+    }
+
+    function loadMaintenanceSettings(){
+      google.script.run
+        .withSuccessHandler(cfg => {
+          const student = cfg?.student || {};
+          const teacher = cfg?.teacher || {};
+
+          getEl("studentMaintenanceEnabled").checked = !!student.enabled;
+          getEl("studentMaintenanceMessage").value = student.message || "";
+          getEl("studentMaintenanceStart").value = toInputDateTime(student.start || "");
+          getEl("studentMaintenanceUntil").value = toInputDateTime(student.until || "");
+
+          getEl("teacherMaintenanceEnabled").checked = !!teacher.enabled;
+          getEl("teacherMaintenanceMessage").value = teacher.message || "";
+          getEl("teacherMaintenanceStart").value = toInputDateTime(teacher.start || "");
+          getEl("teacherMaintenanceUntil").value = toInputDateTime(teacher.until || "");
+
+          refreshMaintenancePreview();
+        })
+        .withFailureHandler(err => {
+          showToast("讀取維護設定失敗：" + (err?.message || err));
+        })
+        .getMaintenanceStatus();
+    }
+
+    function getSingleMaintenancePayload(type){
+      if (type === "student") {
+        return {
+          enabled: !!getEl("studentMaintenanceEnabled").checked,
+          message: (getEl("studentMaintenanceMessage").value || "").trim() || "學生系統維護中，造成不便敬請見諒。",
+          start: toSlashDateTime(getEl("studentMaintenanceStart").value || ""),
+          until: toSlashDateTime(getEl("studentMaintenanceUntil").value || "")
+        };
+      }
+
+      return {
+        enabled: !!getEl("teacherMaintenanceEnabled").checked,
+        message: (getEl("teacherMaintenanceMessage").value || "").trim() || "老師審核後台維護中，造成不便敬請見諒。",
+        start: toSlashDateTime(getEl("teacherMaintenanceStart").value || ""),
+        until: toSlashDateTime(getEl("teacherMaintenanceUntil").value || "")
+      };
+    }
+
+    function validateSingleMaintenanceBlock(label, block){
+      if (!block.enabled) return true;
+
+      const s = parseDateTime(block.start);
+      const u = parseDateTime(block.until);
+
+      if (!s || !u) {
+        showToast(label + "請使用日期時間選單選擇開始與結束時間");
+        return false;
+      }
+
+      if (u <= s) {
+        showToast(label + "結束時間必須晚於開始時間");
+        return false;
+      }
+
+      return true;
+    }
+
+    function saveSingleMaintenanceSetting(type){
+      const studentBlock = getSingleMaintenancePayload("student");
+      const teacherBlock = getSingleMaintenancePayload("teacher");
+
+      const targetLabel = type === "student" ? "學生端" : "老師端";
+      const targetBlock = type === "student" ? studentBlock : teacherBlock;
+
+      refreshMaintenancePreview();
+
+      if (!validateSingleMaintenanceBlock(targetLabel, targetBlock)) {
+        return;
+      }
+
+      const payload = {
+        student: studentBlock,
+        teacher: teacherBlock
+      };
+
+      google.script.run
+  .withSuccessHandler(res => {
+    refreshMaintenancePreview();
+    notifyMaintenanceUpdated();
+    showToast(targetLabel + "維護設定已儲存");
+  })
+  .withFailureHandler(err => {
+    showToast("儲存失敗：" + (err?.message || err));
+  })
+  .saveMaintenanceStatus({
+    student: studentBlock,
+    teacher: teacherBlock
+  });
+    }
+
+    function loginCenter() {
+      if (isLoggingIn) return;
+
+      const u = (getEl("u").value || "").trim();
+      const p = (getEl("p").value || "");
+
+      if (!u || !p) {
+        showToast("請輸入帳號與密碼");
+        return;
+      }
+
+      isLoggingIn = true;
+      setLoginButtonLoading(true);
+
+      google.script.run
+        .withSuccessHandler(res => {
+          isLoggingIn = false;
+          setLoginButtonLoading(false);
+
+          if (!res || !res.success) {
+            showToast("登入失敗：帳號或密碼錯誤");
+            return;
+          }
+
+          sessionStorage.setItem(SESSION_KEY, "1");
+          showLoggedInView();
+          loadMaintenanceSettings();
+          bindMaintenanceInputs();
+          startIdleMonitor();
+          showToast("登入成功");
+        })
+        .withFailureHandler(err => {
+          isLoggingIn = false;
+          setLoginButtonLoading(false);
+          showToast("登入失敗：" + (err?.message || "系統錯誤"));
+        })
+        .centerLogin(u, p);
+    }
+
+    function queryScore(newlyRedeemedTier = null) {
+      const email = (getEl("email").value || "").trim();
+      const studentNo = (getEl("studentNo").value || "").trim();
+
+      if (!email || !studentNo) {
+        showToast("請先輸入 Email 與學號");
+        return;
+      }
+
+      getEl("score").innerHTML = cuteLoadingHTML();
+      getEl("redeemedTiers").innerHTML = cuteLoadingHTMLSmall();
+      getEl("msg").textContent = "";
+
+      google.script.run
+        .withSuccessHandler(summary => {
+          currentScore = Number(summary?.score || 0);
+          currentRedeemed = summary?.redeemedTiers || {};
+
+          getEl("score").textContent = currentScore;
+
+          const redeemedEl = getEl("redeemedTiers");
+          const redeemedKeys = Object.keys(currentRedeemed).map(Number).sort((a, b) => a - b);
+
+          if (redeemedKeys.length) {
+            redeemedEl.innerHTML = redeemedKeys
+              .map(x => `<span class="pill">✅ ${x} 分已兌換（${currentRedeemed[x]}）</span>`)
+              .join(" ");
+          } else {
+            redeemedEl.innerHTML = `<span class="muted">尚未兌換</span>`;
+          }
+
+          renderTierButtons(newlyRedeemedTier);
+        })
+        .withFailureHandler(err => {
+          currentScore = null;
+          currentRedeemed = {};
+          getEl("score").textContent = "—";
+          getEl("redeemedTiers").textContent = "—";
+          renderTierButtons();
+          getEl("msg").innerHTML = `<span class="err">查詢失敗：</span>${err.message}`;
+        })
+        .getStudentScoreSummaryByIdentity(email, studentNo);
+    }
+
+    function renderTierButtons(newlyRedeemedTier = null) {
+      const tiers = [15, 25, 35];
+      const locked = isRedeemLocked();
+
+      tiers.forEach(tier => {
+        const card = getEl(`tier-card-${tier}`);
+        const btn = getEl(`tier-btn-${tier}`);
+        if (!card || !btn) return;
+
+        card.classList.remove("redeemed", "is-new");
+        btn.className = "tier-stamp lock";
+        btn.disabled = true;
+        btn.textContent = "未達成";
+
+        const redeemedDate = currentRedeemed?.[tier];
+
+        if (redeemedDate) {
+          card.classList.add("redeemed");
+          if (Number(newlyRedeemedTier) === Number(tier)) {
+            card.classList.add("is-new");
+          }
+          btn.className = "tier-stamp redeemed";
+          btn.disabled = true;
+          btn.textContent = "已兌換";
+          card.style.setProperty("--redeem-date", `"${redeemedDate}"`);
+          return;
+        }
+
+        if (locked) {
+          btn.className = "tier-stamp lock";
+          btn.disabled = true;
+          btn.innerHTML = `
+            <span>已鎖定</span>
+            <span>${formatLockTime(getRedeemRemainingSeconds())}</span>
+          `;
+          return;
+        }
+
+        if (currentScore !== null && currentScore >= tier) {
+          btn.className = "tier-stamp can";
+          btn.disabled = false;
+          btn.textContent = "可兌換";
+          return;
+        }
+
+        btn.className = "tier-stamp lock";
+        btn.disabled = true;
+        btn.textContent = "未達成";
+      });
+    }
+
+    async function handleTierRedeem(tier) {
+      if (isRedeemLocked()) {
+        showToast(`兌換功能目前已鎖定，請於 ${formatLockTime(getRedeemRemainingSeconds())} 後再試`);
+        return;
+      }
+
+      const email = (getEl("email").value || "").trim();
+      const studentNo = (getEl("studentNo").value || "").trim();
+
+      if (!email || !studentNo) {
+        showToast("請先輸入 Email 與學號");
+        return;
+      }
+
+      if (currentScore === null) {
+        showToast("請先按「查詢分數」確認學生目前累積分數");
+        return;
+      }
+
+      if (currentRedeemed && currentRedeemed[tier]) {
+        showToast(`此學生已兌換過 ${tier} 分門檻`);
+        return;
+      }
+
+      if (currentScore < tier) {
+        showToast(`尚未達到 ${tier} 分門檻`);
+        return;
+      }
+
+      const ok = await showConfirmModal({
+        title: "確認兌換",
+        text: `請確認是否要進行兌換？<br><br>兌換門檻：<b>${tier} 分</b>`,
+        placement: "bottom",
+        confirmText: "確定兌換",
+        cancelText: "取消"
+      });
+
+      if (!ok) return;
+
+      const passwordVerified = await showRedeemPasswordModalAndVerify({
+        title: "請輸入兌換密碼",
+        text: "請輸入兌換密碼以完成這次門檻標記。",
+        placeholder: "請輸入兌換密碼",
+        placement: "bottom",
+        confirmText: "送出",
+        cancelText: "取消"
+      });
+
+      if (!passwordVerified) return;
+      doRedeemTier(email, studentNo, tier);
+    }
+
+    function doRedeemTier(email, studentNo, tier) {
+      google.script.run
+        .withSuccessHandler(msg => {
+          getEl("msg").innerHTML = `<span class="ok">${msg}</span>`;
+          showToast("已標記為已兌換");
+          queryScore(tier);
+        })
+        .withFailureHandler(err => {
+          getEl("msg").innerHTML = `<span class="err">錯誤：</span>${err.message}`;
+        })
+        .redeemByCenter(email, studentNo, tier);
+    }
+
+    function startIdleMonitor() {
+      resetIdleTimer();
+    }
+
+    function handleUserActivity() {
+      if (!isLoggedIn) return;
+      const modal = getEl("idleModal");
+      const isModalVisible = modal && modal.style.display === "block";
+      if (isModalVisible) return;
+      resetIdleTimer();
+    }
+
+    function resetIdleTimer() {
+      clearTimeout(idleTimer);
+      idleTimer = setTimeout(() => {
+        showIdleWarning();
+      }, IDLE_LIMIT);
+    }
+
+    function showIdleWarning() {
+      countdownSeconds = 30;
+      getEl("idleCountdown").textContent = countdownSeconds;
+      getEl("idleModal").style.display = "block";
+
+      clearInterval(countdownTimer);
+      countdownTimer = setInterval(() => {
+        countdownSeconds--;
+        getEl("idleCountdown").textContent = countdownSeconds;
+
+        if (countdownSeconds <= 0) {
+          clearInterval(countdownTimer);
+          logoutCenter(true);
+        }
+      }, 1000);
+    }
+
+    function continueSession() {
+      clearInterval(countdownTimer);
+      getEl("idleModal").style.display = "none";
+      resetIdleTimer();
+      showToast("已繼續保持登入");
+    }
+
+    function logoutCenter(isAuto = false) {
+      clearTimeout(idleTimer);
+      clearInterval(countdownTimer);
+
+      currentScore = null;
+      currentRedeemed = {};
+      sessionStorage.removeItem(SESSION_KEY);
+
+      getEl("idleModal").style.display = "none";
+      closeAppModalSilently();
+
+      ["u","p","email","studentNo"].forEach(id => {
+        if (getEl(id)) getEl(id).value = "";
+      });
+
+      getEl("score").textContent = "—";
+      getEl("redeemedTiers").innerHTML = "—";
+      getEl("msg").textContent = "";
+
+      renderTierButtons();
+      showLoggedOutView();
+      showToast(isAuto ? "閒置逾時，已自動登出" : "已登出系統");
+    }
+
+    function closeAppModalSilently() {
+      getEl("appModal").style.display = "none";
+      hideModalError();
+      resetModalConfirmButton();
+      currentModalResolver = null;
+    }
+
+    function closeAppModalByOverlay(e) {
+      const target = e.target;
+      if (!target.classList.contains("modal-overlay")) return;
+
+      if (typeof currentModalResolver === "function") {
+        currentModalResolver(false);
+      }
+      closeAppModalSilently();
+    }
+
+    function showModalBase({ title, text, placement = "center", inputType = null, placeholder = "", confirmText = "確定", cancelText = "取消" }) {
+      return new Promise(resolve => {
+        currentModalResolver = resolve;
+
+        const modal = getEl("appModal");
+        const dialog = getEl("appModalDialog");
+        const titleEl = getEl("appModalTitle");
+        const textEl = getEl("appModalText");
+        const inputWrap = getEl("appModalInputWrap");
+        const inputEl = getEl("appModalInput");
+        const toggleBtn = getEl("togglePasswordBtn");
+        const actionsEl = getEl("appModalActions");
+
+        dialog.className = `modal-dialog ${placement}`;
+        titleEl.textContent = title || "提示";
+        textEl.innerHTML = text || "";
+        actionsEl.innerHTML = "";
+        hideModalError();
+
+        if (inputType) {
+          inputWrap.style.display = "block";
+          inputEl.type = inputType;
+          inputEl.placeholder = placeholder || "";
+          inputEl.value = "";
+
+          if (inputType === "password") {
+            toggleBtn.style.display = "inline-flex";
+            toggleBtn.innerHTML = '<img src="https://i.ibb.co/v49PYD3Z/1107807.png" alt="顯示密碼">';
+            inputEl.type = "password";
+          } else {
+            toggleBtn.style.display = "none";
+          }
+        } else {
+          inputWrap.style.display = "none";
+          inputEl.value = "";
+          inputEl.type = "password";
+          toggleBtn.style.display = "none";
+        }
+
+        const cancelBtn = document.createElement("button");
+        cancelBtn.className = "btn btn-secondary";
+        cancelBtn.textContent = cancelText;
+        cancelBtn.onclick = () => {
+          resolve(null);
+          closeAppModalSilently();
+        };
+
+        const confirmBtn = document.createElement("button");
+        confirmBtn.className = "btn btn-primary";
+        confirmBtn.id = "appModalConfirmBtn";
+        confirmBtn.dataset.defaultText = confirmText;
+        confirmBtn.innerHTML = `
+          <span class="btn-spinner"></span>
+          <span class="btn-label">${confirmText}</span>
+        `;
+
+        confirmBtn.onclick = () => {
+          if (inputType) {
+            resolve(inputEl.value);
+          } else {
+            resolve(true);
+            closeAppModalSilently();
+          }
+        };
+
+        actionsEl.appendChild(cancelBtn);
+        actionsEl.appendChild(confirmBtn);
+
+        modal.style.display = "block";
+
+        setTimeout(() => {
+          if (inputType) inputEl.focus();
+          else confirmBtn.focus();
+        }, 20);
+
+        if (inputType) {
+          inputEl.onkeydown = (e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              confirmBtn.click();
+            }
+          };
+        }
+      });
+    }
+
+    async function showConfirmModal(opts) {
+      const result = await showModalBase({
+        title: opts.title,
+        text: opts.text,
+        placement: opts.placement || "center",
+        confirmText: opts.confirmText || "確定",
+        cancelText: opts.cancelText || "取消"
+      });
+      return result === true;
+    }
+
+    function toggleModalPassword() {
+      const input = getEl("appModalInput");
+      const btn = getEl("togglePasswordBtn");
+      if (!input || !btn) return;
+
+      const isHidden = input.type === "password";
+      input.type = isHidden ? "text" : "password";
+
+      if (isHidden) {
+        btn.innerHTML = '<img src="https://i.ibb.co/v49PYD3Z/1107807.png" alt="隱藏密碼">';
+      } else {
+        btn.innerHTML = '<img src="https://i.ibb.co/CsJd77QY/12898417.png" alt="顯示密碼">';
+      }
+    }
+
+    function setModalConfirmLoading(loading, text = "請稍等") {
+      const btn = getEl("appModalConfirmBtn");
+      if (!btn) return;
+
+      const label = btn.querySelector(".btn-label");
+      const spinner = btn.querySelector(".btn-spinner");
+
+      btn.disabled = loading;
+      btn.classList.toggle("loading", loading);
+
+      if (label) {
+        label.textContent = loading ? text : (btn.dataset.defaultText || "確定");
+      }
+
+      if (spinner) {
+        spinner.style.display = loading ? "inline-block" : "none";
+      }
+    }
+
+    function verifyRedeemPasswordWithLoading(password) {
+      return new Promise((resolve, reject) => {
+        setModalConfirmLoading(true, "請稍等");
+
+        google.script.run
+          .withSuccessHandler(res => resolve(res))
+          .withFailureHandler(err => reject(err))
+          .verifyRedeemPassword(password);
+      });
+    }
+
+    function isRedeemLocked() {
+      return Date.now() < redeemLockUntil;
+    }
+
+    function getRedeemRemainingSeconds() {
+      return Math.max(0, Math.ceil((redeemLockUntil - Date.now()) / 1000));
+    }
+
+    function formatLockTime(seconds) {
+      const min = Math.floor(seconds / 60);
+      const sec = seconds % 60;
+      return `${min} 分 ${String(sec).padStart(2, "0")} 秒`;
+    }
+
+    function lockRedeemButtons() {
+      redeemLockUntil = Date.now() + REDEEM_LOCK_MS;
+      sessionStorage.setItem("redeemLockUntil", String(redeemLockUntil));
+      refreshRedeemLockState();
+
+      clearInterval(redeemLockTimer);
+      redeemLockTimer = setInterval(() => {
+        refreshRedeemLockState();
+
+        if (!isRedeemLocked()) {
+          clearInterval(redeemLockTimer);
+          redeemPasswordFailCount = 0;
+          sessionStorage.removeItem("redeemLockUntil");
+          showToast("兌換功能已恢復，可再次操作");
+        }
+      }, 1000);
+    }
+
+    function refreshRedeemLockState() {
+      const tiers = [15, 25, 35];
+
+      if (!isRedeemLocked()) {
+        renderTierButtons();
+        return;
+      }
+
+      const remain = getRedeemRemainingSeconds();
+
+      tiers.forEach(tier => {
+        const btn = getEl(`tier-btn-${tier}`);
+        const card = getEl(`tier-card-${tier}`);
+        if (!btn || !card) return;
+        if (card.classList.contains("redeemed")) return;
+
+        btn.className = "tier-stamp lock";
+        btn.disabled = true;
+        btn.innerHTML = `
+          <span>已鎖定</span>
+          <span>${formatLockTime(remain)}</span>
+        `;
+      });
+    }
+
+    function showModalError(msg = "輸入錯誤，請重新輸入") {
+      const errEl = getEl("appModalError");
+      if (!errEl) return;
+      errEl.textContent = msg;
+      errEl.style.display = "block";
+    }
+
+    function hideModalError() {
+      const errEl = getEl("appModalError");
+      if (!errEl) return;
+      errEl.style.display = "none";
+      errEl.textContent = "";
+    }
+
+    function resetModalConfirmButton() {
+      const btn = getEl("appModalConfirmBtn");
+      if (!btn) return;
+
+      const label = btn.querySelector(".btn-label");
+      const spinner = btn.querySelector(".btn-spinner");
+
+      btn.disabled = false;
+      btn.classList.remove("loading");
+
+      if (label) {
+        label.textContent = btn.dataset.defaultText || "確定";
+      }
+
+      if (spinner) {
+        spinner.style.display = "none";
+      }
+    }
+
+    function showRedeemPasswordModalAndVerify({
+      title = "請輸入兌換密碼",
+      text = "",
+      placeholder = "請輸入兌換密碼",
+      placement = "bottom",
+      confirmText = "送出",
+      cancelText = "取消"
+    }) {
+      return new Promise((resolve) => {
+        currentModalResolver = resolve;
+
+        const modal = getEl("appModal");
+        const dialog = getEl("appModalDialog");
+        const titleEl = getEl("appModalTitle");
+        const textEl = getEl("appModalText");
+        const inputWrap = getEl("appModalInputWrap");
+        const inputEl = getEl("appModalInput");
+        const toggleBtn = getEl("togglePasswordBtn");
+        const actionsEl = getEl("appModalActions");
+
+        dialog.className = `modal-dialog ${placement}`;
+        titleEl.textContent = title;
+        textEl.innerHTML = text;
+        actionsEl.innerHTML = "";
+        hideModalError();
+
+        inputWrap.style.display = "block";
+        inputEl.type = "password";
+        inputEl.placeholder = placeholder;
+        inputEl.value = "";
+        toggleBtn.style.display = "inline-flex";
+        toggleBtn.innerHTML = '<img src="https://i.ibb.co/v49PYD3Z/1107807.png" alt="顯示密碼">';
+
+        const cancelBtn = document.createElement("button");
+        cancelBtn.className = "btn btn-secondary";
+        cancelBtn.textContent = cancelText;
+        cancelBtn.onclick = () => {
+          closeAppModalSilently();
+          resolve(false);
+        };
+
+        const confirmBtn = document.createElement("button");
+        confirmBtn.className = "btn btn-primary";
+        confirmBtn.id = "appModalConfirmBtn";
+        confirmBtn.dataset.defaultText = confirmText;
+        confirmBtn.innerHTML = `
+          <span class="btn-spinner"></span>
+          <span class="btn-label">${confirmText}</span>
+        `;
+
+        async function submitPassword() {
+          const password = (inputEl.value || "").trim();
+
+          if (!password) {
+            showModalError("請先輸入兌換密碼");
+            inputEl.focus();
+            return;
+          }
+
+          try {
+            setModalConfirmLoading(true, "請稍等");
+            hideModalError();
+
+            const res = await verifyRedeemPasswordWithLoading(password);
+
+            if (res && res.success) {
+              redeemPasswordFailCount = 0;
+              hideModalError();
+              closeAppModalSilently();
+              resolve(true);
+              return;
+            }
+
+            redeemPasswordFailCount += 1;
+            resetModalConfirmButton();
+            showModalError("輸入錯誤，請重新輸入");
+            inputEl.value = "";
+            inputEl.focus();
+
+            if (redeemPasswordFailCount >= REDEEM_MAX_FAIL) {
+              closeAppModalSilently();
+              lockRedeemButtons();
+              showToast("密碼錯誤已達 3 次，兌換功能已鎖定 10 分鐘");
+              resolve(false);
+            }
+          } catch (err) {
+            resetModalConfirmButton();
+            showModalError("輸入錯誤，請重新輸入");
+            inputEl.value = "";
+            inputEl.focus();
+          }
+        }
+
+        confirmBtn.onclick = submitPassword;
+
+        inputEl.onkeydown = (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            submitPassword();
+          }
+        };
+
+        actionsEl.appendChild(cancelBtn);
+        actionsEl.appendChild(confirmBtn);
+
+        modal.style.display = "block";
+
+        setTimeout(() => {
+          inputEl.focus();
+        }, 20);
+      });
+    }
+
+    function getHistoryCheckedValues(boxId){
+      return [...document.querySelectorAll(`#${boxId} input[type="checkbox"]:checked`)]
+        .map(x => x.value);
+    }
+
+    function toggleAllHistoryChecks(boxId, checked){
+      document.querySelectorAll(`#${boxId} input[type="checkbox"]`)
+        .forEach(x => x.checked = checked);
+    }
+
+    function buildHistoryFilters(){
+      return {
+        colleges: getHistoryCheckedValues("historyCollegeBox"),
+        depts: getHistoryCheckedValues("historyDeptBox"),
+        categories: getHistoryCheckedValues("historyActivityBox"),
+        startDate: document.getElementById("historyStartDate").value,
+        endDate: document.getElementById("historyEndDate").value
+      };
+    }
+
+    function renderHistoryFilterOptions() {
+      const collegeBox = document.getElementById("historyCollegeBox");
+      const deptBox = document.getElementById("historyDeptBox");
+      const activityBox = document.getElementById("historyActivityBox");
+
+      collegeBox.innerHTML = HISTORY_COLLEGES.map(c => `
+        <label class="history-check-item">
+          <input type="checkbox" value="${escapeHtml(c)}" onchange="syncDeptOptionsByCollege()">
+          <span>${escapeHtml(c)}</span>
+        </label>
+      `).join("");
+
+      const allDepts = Object.values(HISTORY_DEPTS).flat();
+      deptBox.innerHTML = allDepts.map(d => `
+        <label class="history-check-item">
+          <input type="checkbox" value="${escapeHtml(d)}">
+          <span>${escapeHtml(d)}</span>
+        </label>
+      `).join("");
+
+      activityBox.innerHTML = HISTORY_ACTIVITIES.map(a => `
+        <label class="history-check-item">
+          <input type="checkbox" value="${escapeHtml(a)}">
+          <span>${escapeHtml(a)}</span>
+        </label>
+      `).join("");
+    }
+
+    function syncDeptOptionsByCollege() {
+      const checkedColleges = getHistoryCheckedValues("historyCollegeBox");
+      const deptBox = document.getElementById("historyDeptBox");
+
+      let depts = [];
+      if (!checkedColleges.length) {
+        depts = Object.values(HISTORY_DEPTS).flat();
+      } else {
+        checkedColleges.forEach(college => {
+          depts = depts.concat(HISTORY_DEPTS[college] || []);
+        });
+      }
+
+      deptBox.innerHTML = depts.map(d => `
+        <label class="history-check-item">
+          <input type="checkbox" value="${escapeHtml(d)}">
+          <span>${escapeHtml(d)}</span>
+        </label>
+      `).join("");
+    }
+
+    function getStatusClass(status){
+      if (status === "通過") return "approved";
+      if (status === "不通過") return "returned";
+      return "pending";
+    }
+
+    function renderHistoryStats(stats){
+      document.getElementById("statTotalCount").textContent = stats.totalCount ?? 0;
+      document.getElementById("statApprovedCount").textContent = stats.approvedCount ?? 0;
+      document.getElementById("statReturnedCount").textContent = stats.returnedCount ?? 0;
+      document.getElementById("statPendingCount").textContent = stats.pendingCount ?? 0;
+    }
+
+    function renderHistoryCards(items) {
+      const listEl = getEl("historyList");
+
+      if (!items || !items.length) {
+        listEl.innerHTML = `<div class="section-desc">查無資料</div>`;
+        return;
+      }
+
+      listEl.innerHTML = items.map(r => `
+        <div class="history-record-card">
+          <div class="history-record-title">
+            ${escapeHtml(r.activity || "")}
+          </div>
+
+          <div class="history-record-grid">
+            <div class="history-record-col">
+              <div class="history-record-row">
+                <div class="history-record-label">學生</div>
+                <div class="history-record-value">${escapeHtml(r.studentName || "")}</div>
+              </div>
+
+              <div class="history-record-row">
+                <div class="history-record-label">院別</div>
+                <div class="history-record-value">${escapeHtml(r.college || "")}</div>
+              </div>
+
+              <div class="history-record-row">
+                <div class="history-record-label">系院</div>
+                <div class="history-record-value">${escapeHtml(r.dept || "")}</div>
+              </div>
+
+              <div class="history-record-row">
+                <div class="history-record-label">年級</div>
+                <div class="history-record-value">${escapeHtml(r.grade || "")}</div>
+              </div>
+            </div>
+
+            <div class="history-record-col">
+              <div class="history-record-row">
+                <div class="history-record-label">上傳時間</div>
+                <div class="history-record-value">${escapeHtml(r.submittedAt || "")}</div>
+              </div>
+
+              <div class="history-record-row">
+                <div class="history-record-label">審核時間</div>
+                <div class="history-record-value">${escapeHtml(r.reviewedAt || "")}</div>
+              </div>
+
+              <div class="history-record-row">
+                <div class="history-record-label">點數</div>
+                <div class="history-record-value">${escapeHtml(r.points || "")}</div>
+              </div>
+
+              <div class="history-record-row">
+                <div class="history-record-label">狀態</div>
+                <div class="history-record-value">
+                  ${renderStatusPill(r.status)}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function searchSubmissionHistory(){
+      const filters = buildHistoryFilters();
+      const info = getEl("historyInfo");
+      const list = getEl("historyList");
+
+      info.textContent = "查詢中…";
+      list.innerHTML = `<div class="section-desc">查詢中…</div>`;
+
+      google.script.run
+        .withSuccessHandler(res => {
+          renderHistoryStats(res.stats || {});
+          renderHistoryCards(res.items || []);
+          info.textContent = `共 ${res?.stats?.totalCount || 0} 筆資料`;
+          showToast("歷史紀錄已更新");
+        })
+        .withFailureHandler(err => {
+          info.textContent = "查詢失敗";
+          list.innerHTML = `<div class="section-desc">查詢失敗：${escapeHtml(err?.message || err)}</div>`;
+        })
+        .getSubmissionHistoryData(filters);
+    }
+
+    function exportHistoryExcel(){
+      const filters = buildHistoryFilters();
+
+      google.script.run
+        .withSuccessHandler(url => {
+          window.open(url, "_blank");
+          showToast("Excel 匯出完成");
+        })
+        .withFailureHandler(err => {
+          showToast("Excel 匯出失敗：" + (err?.message || err));
+        })
+        .exportSubmissionSummaryAndGetExcel(filters);
+    }
+
+    function exportHistoryPDF(){
+      const filters = buildHistoryFilters();
+
+      google.script.run
+        .withSuccessHandler(url => {
+          window.open(url, "_blank");
+          showToast("PDF 匯出完成");
+        })
+        .withFailureHandler(err => {
+          showToast("PDF 匯出失敗：" + (err?.message || err));
+        })
+        .exportSubmissionSummaryAndGetPDF(filters);
+    }
+
+    function resetHistoryFilters(){
+      document.getElementById("historyStartDate").value = "";
+      document.getElementById("historyEndDate").value = "";
+      toggleAllHistoryChecks("historyCollegeBox", false);
+      toggleAllHistoryChecks("historyDeptBox", false);
+      toggleAllHistoryChecks("historyActivityBox", false);
+
+      renderHistoryStats({
+        totalCount: 0,
+        approvedCount: 0,
+        returnedCount: 0,
+        pendingCount: 0
+      });
+
+      document.getElementById("historyInfo").textContent = "條件已清除";
+      document.getElementById("historyList").innerHTML =
+        `<div class="section-desc">請重新設定條件後查詢。</div>`;
+
+      syncDeptOptionsByCollege();
+    }
+
+    function initSubmissionHistoryPanel(){
+      if(historyPanelLoaded) return;
+      renderHistoryFilterOptions();
+      historyPanelLoaded = true;
+    }
+
+    function showSection(section){
+      const redeemSection = getEl("redeemSection");
+      const historySection = getEl("historySection");
+      const tabBtnRedeem = getEl("tabBtnRedeem");
+      const tabBtnHistory = getEl("tabBtnHistory");
+
+      redeemSection.classList.remove("active");
+      historySection.classList.remove("active");
+      tabBtnRedeem.classList.remove("active");
+      tabBtnHistory.classList.remove("active");
+
+      if(section === "history"){
+        historySection.classList.add("active");
+        tabBtnHistory.classList.add("active");
+        initSubmissionHistoryPanel();
+      } else {
+        redeemSection.classList.add("active");
+        tabBtnRedeem.classList.add("active");
+      }
+    }
+
+    function bindPressFeedback() {
+      const selector = ".btn, .tier-stamp.can";
+
+      document.addEventListener("pointerdown", (e) => {
+        const target = e.target.closest(selector);
+        if (!target || target.disabled) return;
+        target.classList.add("is-pressing");
+      });
+
+      const clearPressing = () => {
+        document.querySelectorAll(".is-pressing").forEach(el => {
+          el.classList.remove("is-pressing");
+        });
+      };
+
+      document.addEventListener("pointerup", clearPressing);
+      document.addEventListener("pointercancel", clearPressing);
+      document.addEventListener("mouseleave", clearPressing);
+      document.addEventListener("dragstart", clearPressing);
+    }
+
+    function bindEnterLogin() {
+      const userInput = getEl("u");
+      const passInput = getEl("p");
+      const loginBtn = getEl("loginBtn");
+      if (!userInput || !passInput || !loginBtn) return;
+      if (loginBtn.dataset.bound === "1") return;
+
+      const onEnter = (e) => {
+        if (e.key !== "Enter") return;
+        e.preventDefault();
+        loginBtn.classList.add("is-pressing");
+        setTimeout(() => loginBtn.classList.remove("is-pressing"), 140);
+        loginCenter();
+      };
+
+      userInput.addEventListener("keydown", onEnter);
+      passInput.addEventListener("keydown", onEnter);
+      loginBtn.dataset.bound = "1";
+    }
+
+    document.addEventListener("contextmenu", function (e) {
+      e.preventDefault();
+    });
+
+    document.addEventListener("dragstart", function (e) {
+      e.preventDefault();
+    });
+
+    document.addEventListener("selectstart", function (e) {
+      const tag = (e.target.tagName || "").toLowerCase();
+      if (tag === "input" || tag === "textarea") return;
+      e.preventDefault();
+    });
+
+    document.addEventListener("copy", function (e) {
+      e.preventDefault();
+    });
+
+    document.addEventListener("cut", function (e) {
+      e.preventDefault();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      const key = (e.key || "").toLowerCase();
+      const isMac = navigator.platform.toUpperCase().includes("MAC");
+      const ctrlOrCmd = isMac ? e.metaKey : e.ctrlKey;
+
+      if (!ctrlOrCmd) return;
+
+      const blockedKeys = ["a", "c", "x", "s", "p", "u"];
+      if (blockedKeys.includes(key)) {
+        const tag = (e.target.tagName || "").toLowerCase();
+        if (tag === "input" || tag === "textarea") return;
+
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    });
+
+    window.addEventListener("load", () => {
+      renderTierButtons();
+      bindPressFeedback();
+      bindEnterLogin();
+      bindMaintenanceInputs();
+      resetHistoryFilters();
+
+      const savedLockUntil = Number(sessionStorage.getItem("redeemLockUntil") || 0);
+      if (savedLockUntil > Date.now()) {
+        redeemLockUntil = savedLockUntil;
+        refreshRedeemLockState();
+
+        clearInterval(redeemLockTimer);
+        redeemLockTimer = setInterval(() => {
+          refreshRedeemLockState();
+
+          if (!isRedeemLocked()) {
+            clearInterval(redeemLockTimer);
+            redeemPasswordFailCount = 0;
+            sessionStorage.removeItem("redeemLockUntil");
+          }
+        }, 1000);
+      } else {
+        sessionStorage.removeItem("redeemLockUntil");
+      }
+
+      const events = ["mousemove", "mousedown", "keydown", "scroll", "touchstart", "click"];
+      events.forEach(evt => {
+        document.addEventListener(evt, handleUserActivity, true);
+      });
+
+      const loggedIn = sessionStorage.getItem(SESSION_KEY) === "1";
+      if (loggedIn) {
+        showLoggedInView();
+        loadMaintenanceSettings();
+        startIdleMonitor();
+      } else {
+        showLoggedOutView();
+      }
+    });
+
+    function renderStatusPill(status) {
+      if (status === "通過") {
+        return `<span class="status-pill approved">通過</span>`;
+      }
+      if (status === "不通過") {
+        return `<span class="status-pill returned">不通過</span>`;
+      }
+      return `<span class="status-pill pending">待審核</span>`;
+    }
+  </script>
+</body>
+</html>
